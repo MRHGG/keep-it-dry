@@ -124,6 +124,10 @@ const Sound = (() => {
       noise(1.15, { gain: 0.26, type: 'lowpass', freq: 230, slideTo: 60, q: 0.6 });
       noise(0.4, { gain: 0.08, type: 'bandpass', freq: 1000, q: 0.5, slideTo: 280, delay: 0.04 });
     },
+    dive() { noise(0.24, { gain: 0.13, freq: 280, slideTo: 1500, q: 0.7 }); tone(210, 0.22, { type: 'sine', gain: 0.11, slideTo: 340 }); },
+    diveSave() { noise(0.15, { gain: 0.13, freq: 900, q: 1.1, slideTo: 280 }); tone(420, 0.14, { type: 'triangle', gain: 0.18, slideTo: 840 }); tone(840, 0.24, { type: 'triangle', gain: 0.13, delay: 0.09, slideTo: 1260 }); tone(1260, 0.24, { type: 'sine', gain: 0.06, delay: 0.17 }); },
+    slowIn() { tone(150, 0.55, { type: 'sine', gain: 0.2, slideTo: 44 }); noise(0.55, { gain: 0.06, type: 'lowpass', freq: 900, slideTo: 140, q: 0.7 }); },
+    slowOut() { tone(62, 0.34, { type: 'sine', gain: 0.15, slideTo: 170 }); noise(0.28, { gain: 0.05, type: 'lowpass', freq: 220, slideTo: 1100, q: 0.7 }); },
     win() { [523, 659, 784, 1047, 1319].forEach((f, i) => { tone(f, 0.34, { type: 'triangle', gain: 0.15, delay: i * 0.085 }); tone(f * 2, 0.22, { type: 'sine', gain: 0.05, delay: i * 0.085 }); }); },
     lose() { [392, 330, 262, 196].forEach((f, i) => { tone(f, 0.38, { type: 'triangle', gain: 0.14, delay: i * 0.15, slideTo: f * 0.88 }); }); noise(0.8, { gain: 0.14, freq: 1500, q: 0.7, slideTo: 500, delay: 0.1 }); },
   };
@@ -472,7 +476,37 @@ const LEVELS = [
     goal: { x: -0.8, z: -42.0 },
     cloud: { interval: 1.9, telegraph: 0.62, burst: 5, burstSpan: 0.82, spread: 2.5, lead: 0.62, dmg: 12, doubleChance: 0.5, cool: 0.26 },
   },
+  // ---------------------------------------------------------------------
+  // BONUS MODE — inspired by the second reel: "so i added slow motion."
+  // The plant stays put on its arena. The cloud drops big single drops at
+  // it, and the guard dives horizontally to take the hit. Time slows down
+  // whenever a drop gets close, so you can line up the save.
+  // ---------------------------------------------------------------------
+  {
+    name: 'SLOW MOTION',
+    tip: 'The plant stays put now. Dive in front of every big drop! SPACE or SHIFT dives (hold a direction to aim it — no direction dives at the plant). Time slows down as the drop gets close.',
+    seed: 241,
+    bonus: true,
+    dive: { drops: 10, dmg: 12, slow: 0.13, slowAt: 5.0, hold: 0.5, first: 1.4, telegraph: [1.0, 0.55], gap: [1.5, 0.75], grav: 22, scale: 1.6 },
+    start: { x: 2.4, z: 3.6, yaw: -2.55 },
+    arena: 0,
+    plant: { x: 0, z: 0 },
+    mesas: [
+      { x: 0, z: 0, r: 6.0, top: 0 },
+      { x: -9.4, z: -2.2, r: 2.0, top: -0.7 },
+      { x: 8.6, z: 2.2, r: 2.2, top: -1.0 },
+      { x: 4.2, z: -9.6, r: 1.7, top: 0.5 },
+      { x: -6.2, z: -9.0, r: 1.6, top: 0.9 },
+      { x: 9.2, z: -7.4, r: 1.5, top: -0.3 },
+    ],
+    shelters: [],
+    goal: null,
+    cloud: { dmg: 12 },
+  },
 ];
+const CAMPAIGN = LEVELS.filter(L => !L.dive).length; // normal mesa levels (the bonus dive level comes after them)
+const BONUS_INDEX = LEVELS.findIndex(L => L.dive);
+const IS_BONUS = i => !!(LEVELS[i] && LEVELS[i].dive);
 
 /* ---------------------------------------------------------------------
    Renderer / scene / camera / sky / lights
@@ -489,6 +523,7 @@ const FOG_COL = 0xf5d7b6;
 scene.fog = new T.Fog(FOG_COL, 46, 190);
 
 const camera = new T.PerspectiveCamera(58, 1, 0.1, 700);
+let BASE_FOV = 58;
 
 // --- sky dome ---------------------------------------------------------
 const skyMat = new T.ShaderMaterial({
@@ -928,7 +963,7 @@ for (let i = 0; i < DROP_MAX; i++) {
   const mesh = new T.Mesh(dropGeo, M.drop);
   mesh.visible = false; mesh.castShadow = false;
   scene.add(mesh);
-  drops.push({ mesh, active: false, harmless: false, vx: 0, vy: 0, vz: 0, age: 0, spin: 0 });
+  drops.push({ mesh, active: false, harmless: false, storm: false, vx: 0, vy: 0, vz: 0, age: 0, spin: 0, grav: 20, r: 0.26, dmg: 0 });
 }
 let dropCursor = 0;
 function getDrop() {
@@ -986,6 +1021,24 @@ function spawnRing(x, y, z) {
   r.mesh.position.set(x, y + 0.035, z);
   r.mesh.scale.setScalar(0.35);
   r.mesh.visible = true;
+}
+// impact marker for the bonus dive mode: a ring on the mesa around the plant.
+// It tightens as the big drop falls so you can read when to dive.
+const stormRingMat = new T.MeshBasicMaterial({ color: 0xe6f6ff, transparent: true, opacity: 0, depthWrite: false });
+const stormRing = new T.Mesh(new T.RingGeometry(1.05, 1.26, 44), stormRingMat);
+stormRing.rotation.x = -Math.PI / 2; stormRing.visible = false;
+scene.add(stormRing);
+// planter disc under the pot in dive mode (so the pot does not look glued to bare rock)
+const planter = new T.Mesh(new T.CylinderGeometry(0.72, 0.8, 0.09, 28), stdMat(0xc97a44));
+planter.position.y = 0.045; planter.receiveShadow = true; planter.castShadow = true; planter.visible = false;
+scene.add(planter);
+// little dust puffs when a dive starts / ends
+function diveDust(x, y, z, n = 6) {
+  for (let i = 0; i < n; i++) {
+    const a = i / n * TAU + rand(-0.3, 0.3), sp = rand(0.6, 1.5);
+    spawnBit(x + Math.cos(a) * 0.22, y + 0.05, z + Math.sin(a) * 0.22,
+      Math.cos(a) * sp, rand(0.3, 0.9), Math.sin(a) * sp, rand(0.25, 0.45), rand(0.04, 0.075), 2.5, M.sparkCream);
+  }
 }
 function burstSparkle(x, y, z, n) {
   for (let i = 0; i < n; i++) {
@@ -1101,7 +1154,7 @@ function loadProgress() {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (s && Array.isArray(s.stars)) {
       G.best.stars = LEVELS.map((_, i) => (s.stars[i] | 0));
-      G.best.unlocked = clamp((s.unlocked | 0) || 1, 1, LEVELS.length);
+      G.best.unlocked = clamp((s.unlocked | 0) || 1, 1, CAMPAIGN);
     }
   } catch (e) { /* ignore */ }
 }
@@ -1129,9 +1182,41 @@ const P = {
   coyote: 0, jumpBuf: 0, airTime: 0, phase: 0, speed: 0, guard: 0, sheltered: false,
   hitDip: 0, wet: 0, onGoal: 0, lastSafe: new T.Vector3(), landSquash: 0, stepIdx: 0,
   plantPos: new T.Vector3(), plantPosInit: false,
+  // dive-mode state (bonus level)
+  diving: false, diveT: 0, diveDirX: 0, diveDirZ: 1, diveCool: 0, diveBuf: 0, divePose: 0,
 };
 const keys = {};
 const touch = { moveX: 0, moveY: 0, hide: false, joyId: null };
+
+/* ---------------------------------------------------------------------
+   SLOW MOTION bonus mode state
+   --------------------------------------------------------------------- */
+const DIVE = {
+  dur: 0.62,      // how long the horizontal dive lasts (sim seconds)
+  speed0: 15.5,   // launch speed
+  speed1: 6.2,    // speed at the end of the dive
+  vy0: 4.2,       // upward pop of the arc
+  grav: 13.5,     // gravity during the dive arc
+  lift: 1.18,     // how high the horizontal body floats above the feet position
+  cool: 0.46,     // recovery after landing (no dive, slower shuffle)
+  rec: 0.5,       // speed multiplier while recovering
+};
+// collision spheres along the horizontal body during a dive: offsets in front of
+// the feet position + radius. Generous on purpose: saves should feel heroic.
+const DIVE_BODY = [
+  { o: 0.22, r: 0.42 }, { o: 0.72, r: 0.50 }, { o: 1.22, r: 0.50 }, { o: 1.68, r: 0.40 },
+];
+const D = {
+  active: false,
+  phase: 'idle',     // idle (waiting to charge) | charge (telegraph) | fall (drop in the air) | done
+  timer: 0, total: 0, resolved: 0, blocks: 0, hits: 0, drop: null,
+  finished: false, winT: 0,
+  px: 0, py: 0, pz: 0,                       // plant base position (on the arena top)
+  arena: { x: 0, z: 0, r: 6, top: 0 },
+  slow: 0, zoom: 0, hold: 0, slowOn: false, // slow-mo blend, camera zoom blend, hold timer (real seconds)
+  markerOp: 0, markerScale: 1,
+};
+function isDiveMode() { return !!(G.def && G.def.dive); }
 
 /* ---------------------------------------------------------------------
    Camera
@@ -1148,12 +1233,22 @@ function updateCamera(dt) {
   }
   const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
   const fwdSpeed = clamp(P.vel.x * fx + P.vel.z * fz, -6.5, 6.5);
-  const tx = P.pos.x + Math.sin(yaw) * dist;
-  const ty = P.pos.y + height;
-  const tz = P.pos.z + Math.cos(yaw) * dist;
-  const lx = P.pos.x + fx * (ahead + fwdSpeed * 0.05);
-  const ly = P.pos.y + lookY;
-  const lz = P.pos.z + fz * (ahead + fwdSpeed * 0.05);
+  let tx = P.pos.x + Math.sin(yaw) * dist;
+  let ty = P.pos.y + height;
+  let tz = P.pos.z + Math.cos(yaw) * dist;
+  let lx = P.pos.x + fx * (ahead + fwdSpeed * 0.05);
+  let ly = P.pos.y + lookY;
+  let lz = P.pos.z + fz * (ahead + fwdSpeed * 0.05);
+  // slow-mo camera (bonus dive mode): pull in, drop low, aim between guard and pot
+  const z = D.active ? clamp(D.zoom, 0, 1) : 0;
+  if (z > 0.001) {
+    tx = lerp(tx, P.pos.x + Math.sin(yaw) * 7.4, z);
+    ty = lerp(ty, P.pos.y + 2.55, z);
+    tz = lerp(tz, P.pos.z + Math.cos(yaw) * 7.4, z);
+    lx = lerp(lx, P.pos.x * 0.40 + D.px * 0.60, z);
+    ly = lerp(ly, Math.max(D.py, P.pos.y * 0.35) + 2.35, z);
+    lz = lerp(lz, P.pos.z * 0.40 + D.pz * 0.60, z);
+  }
   if (cam.snap) {
     cam.pos.set(tx, ty, tz); cam.look.set(lx, ly, lz); cam.snap = false;
   } else {
@@ -1166,6 +1261,8 @@ function updateCamera(dt) {
   camera.position.set(cam.pos.x + ox, cam.pos.y + oy, cam.pos.z + oz);
   _v1.set(cam.look.x + ox * 0.5, cam.look.y + oy * 0.5, cam.look.z + oz * 0.5);
   camera.lookAt(_v1);
+  const fov = BASE_FOV - 12 * z;
+  if (Math.abs(camera.fov - fov) > 0.02) { camera.fov = fov; camera.updateProjectionMatrix(); }
   sky.position.copy(camera.position);
   // sun follows player for crisp shadows
   sun.position.set(P.pos.x + SUN_OFF.x, P.pos.y + SUN_OFF.y, P.pos.z + SUN_OFF.z);
@@ -1185,7 +1282,8 @@ const cloud = {
 function cloudReset(title) {
   cloud.state = title ? 'title' : 'idle';
   cloud.timer = 0.9; cloud.dark = 0; cloud.flash = 0; cloud.pending = 0; cloud.burstTotal = 0; cloud.spawned = 0; cloud.doubled = false;
-  cloud.pos.set(P.pos.x + 0.4, P.pos.y + 6.6, P.pos.z + 1.6);
+  if (D.active) cloud.pos.set(D.px + 0.3, D.py + 6.85, D.pz + 1.3);
+  else cloud.pos.set(P.pos.x + 0.4, P.pos.y + 6.6, P.pos.z + 1.6);
   cloud.group.position.copy(cloud.pos);
 }
 function queueAttack(tele, count) {
@@ -1201,33 +1299,38 @@ function beginBurst() {
   Sound.thunder();
 }
 function updateCloud(dt) {
-  const def = G.def, cp = def.cloud, t = G.clock;
-  const cg = cloud.group;
-  // drift after the player
-  const tx = P.pos.x + 0.25 * Math.sin(t * 0.55), ty = P.pos.y + 6.55, tz = P.pos.z + 1.25 + 0.3 * Math.sin(t * 0.4);
+  const def = G.def, cp = def.cloud, t = G.clock, cg = cloud.group;
+  const dm = !!def.dive;
+  // drift after the player (or hover over the plant in the bonus dive mode)
+  const tx = dm ? D.px + 0.25 * Math.sin(t * 0.55) : P.pos.x + 0.25 * Math.sin(t * 0.55);
+  const ty = dm ? D.py + 6.85 : P.pos.y + 6.55;
+  const tz = dm ? D.pz + 1.3 + 0.3 * Math.sin(t * 0.4) : P.pos.z + 1.25 + 0.3 * Math.sin(t * 0.4);
   cloud.pos.x = damp(cloud.pos.x, tx, 2.0, dt);
   cloud.pos.y = damp(cloud.pos.y, ty, 3.2, dt);
   cloud.pos.z = damp(cloud.pos.z, tz, 2.0, dt);
 
   if (G.state === 'playing') {
-    cloud.timer -= dt;
-    if (cloud.state === 'idle' && cloud.timer <= 0) {
-      queueAttack(cp.telegraph, cp.burst);
-    } else if (cloud.state === 'charge' && cloud.timer <= 0) {
-      beginBurst();
-    } else if (cloud.state === 'burst') {
-      cloud.emitT += dt;
-      while (cloud.spawned < cloud.burstTotal && cloud.emitT >= (cloud.spawned / cloud.burstTotal) * cloud.emitSpan) {
-        spawnRainDrop(false);
-        cloud.spawned++;
-      }
-      if (cloud.spawned >= cloud.burstTotal && cloud.emitT >= cloud.emitSpan + 0.1) {
-        if (!cloud.doubled && Math.random() < cp.doubleChance) {
-          cloud.doubled = true;
-          queueAttack(0.45, Math.max(2, Math.round(cp.burst * 0.55)));
-        } else {
-          cloud.doubled = false; cloud.pending = 0; cloud.burstTotal = 0; cloud.state = 'idle';
-          cloud.timer = cp.interval * rand(0.88, 1.12);
+    if (dm) updateStorm(dt);
+    else {
+      cloud.timer -= dt;
+      if (cloud.state === 'idle' && cloud.timer <= 0) {
+        queueAttack(cp.telegraph, cp.burst);
+      } else if (cloud.state === 'charge' && cloud.timer <= 0) {
+        beginBurst();
+      } else if (cloud.state === 'burst') {
+        cloud.emitT += dt;
+        while (cloud.spawned < cloud.burstTotal && cloud.emitT >= (cloud.spawned / cloud.burstTotal) * cloud.emitSpan) {
+          spawnRainDrop(false);
+          cloud.spawned++;
+        }
+        if (cloud.spawned >= cloud.burstTotal && cloud.emitT >= cloud.emitSpan + 0.1) {
+          if (!cloud.doubled && Math.random() < cp.doubleChance) {
+            cloud.doubled = true;
+            queueAttack(0.45, Math.max(2, Math.round(cp.burst * 0.55)));
+          } else {
+            cloud.doubled = false; cloud.pending = 0; cloud.burstTotal = 0; cloud.state = 'idle';
+            cloud.timer = cp.interval * rand(0.88, 1.12);
+          }
         }
       }
     }
@@ -1266,6 +1369,138 @@ function updateCloud(dt) {
 }
 
 /* ---------------------------------------------------------------------
+   SLOW MOTION storm logic (bonus level)
+   --------------------------------------------------------------------- */
+function updateStorm(dt) {
+  const dv = G.def.dive;
+  if (D.phase === 'idle') {
+    if (D.finished) return;
+    D.timer -= dt;
+    if (D.timer <= 0) {
+      const k = clamp(D.resolved / Math.max(1, D.total - 1), 0, 1);
+      D.phase = 'charge'; D.timer = lerp(dv.telegraph[0], dv.telegraph[1], k);
+      cloud.state = 'charge'; cloud.pending = 1;
+      cloud.flash = Math.max(cloud.flash, 0.6);
+      Sound.thunder();
+    }
+  } else if (D.phase === 'charge') {
+    D.timer -= dt;
+    if (D.timer <= 0) {
+      D.phase = 'fall'; cloud.state = 'burst'; cloud.burstTotal = 1;
+      cloud.flash = 1.0;
+      D.drop = spawnStormDrop();
+      Sound.thunder();
+    }
+  }
+}
+// one big slow heavy drop aimed at the plant (spawned from the cloud, falls under gravity)
+function spawnStormDrop() {
+  const dv = G.def.dive;
+  const d = getDrop();
+  const cgp = cloud.group.position;
+  const sx = D.px + rand(-0.3, 0.3), sy = cgp.y - 0.95, sz = D.pz + rand(-0.15, 0.25);
+  const tx = D.px + rand(-0.16, 0.16), tz = D.pz + rand(-0.16, 0.16), ty = D.py + 0.95;
+  const Tf = Math.sqrt(2 * Math.max(1.5, sy - ty) / dv.grav);
+  d.active = true; d.harmless = false; d.storm = true; d.age = 0;
+  d.grav = dv.grav; d.r = 0.25 * dv.scale; d.dmg = dv.dmg;
+  d.mesh.visible = true;
+  d.mesh.position.set(sx, sy, sz);
+  d.mesh.scale.setScalar(dv.scale * rand(0.97, 1.03));
+  d.mesh.rotation.set(0, rand(0, TAU), 0);
+  d.vy = 0; d.vx = (tx - sx) / Tf; d.vz = (tz - sz) / Tf;
+  return d;
+}
+// should the world be in slow motion right now?
+function diveSlowTarget() {
+  if (!D.active || G.state !== 'playing') return false;
+  if (D.hold > 0) return true;
+  const d = D.drop;
+  return !!(d && d.active && d.storm && d.mesh.position.y <= D.py + G.def.dive.slowAt);
+}
+function resolveStormDrop(blocked) {
+  const dv = G.def.dive;
+  cloud.state = 'idle';
+  D.resolved++;
+  if (blocked) D.blocks++; else D.hits++;
+  D.drop = null;
+  if (D.resolved >= D.total) {
+    D.phase = 'done'; D.finished = true; D.winT = 1.15;
+  } else {
+    D.phase = 'idle';
+    D.timer = lerp(dv.gap[0], dv.gap[1], clamp(D.resolved / Math.max(1, D.total - 1), 0, 1));
+  }
+  updateDiveHud();
+}
+function blockStormDrop(d, p) {
+  deactivateDrop(d);
+  splash(_v1.set(p.x, p.y + 0.25, p.z), 16, 1.3, false);
+  splash(_v1.set(P.pos.x + (p.x - P.pos.x) * 0.4, p.y + 0.35, P.pos.z + (p.z - P.pos.z) * 0.4), 8, 0.9, false);
+  flashWhite(0.18);
+  cam.shake = Math.max(cam.shake, 0.22);
+  D.hold = G.def.dive.hold;
+  Sound.diveSave();
+  resolveStormDrop(true);
+  const el = $('dive-saved'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  diveCallout('SAVED!', false);
+}
+let calloutTO = null;
+function diveCallout(text, bad) {
+  const el = $('dive-callout');
+  el.textContent = text;
+  el.classList.toggle('bad', !!bad);
+  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  clearTimeout(calloutTO); calloutTO = setTimeout(() => el.classList.remove('pop'), 900);
+}
+function updateDiveHud() {
+  const on = D.active && G.def && G.def.dive;
+  $('dive-pill').classList.toggle('hidden', !on);
+  if (!on) return;
+  const cur = D.finished ? D.total : Math.min(D.total, D.resolved + 1);
+  $('dive-drop').textContent = cur + ' / ' + D.total;
+  $('dive-saved').textContent = String(D.blocks);
+  $('dive-pill').classList.toggle('good', D.blocks > 0);
+}
+function resetDiveState() {
+  const def = G.def;
+  const dm = !!(def && def.dive);
+  D.active = dm;
+  D.phase = 'idle'; D.finished = false; D.drop = null; D.timer = 0; D.total = 0; D.resolved = 0; D.blocks = 0; D.hits = 0;
+  D.winT = 0; D.slow = 0; D.zoom = 0; D.hold = 0; D.slowOn = false; D.markerOp = 0; D.markerScale = 1.2;
+  stormRing.visible = false; stormRingMat.opacity = 0; planter.visible = false;
+  $('slowmo-pill').classList.remove('on');
+  $('fx-slow').style.opacity = '0';
+  $('dive-callout').classList.remove('pop');
+  if (!dm) { updateDiveHud(); return; }
+  const dv = def.dive, am = def.mesas[def.arena || 0];
+  D.arena = { x: am.x, z: am.z, r: am.r, top: am.top };
+  D.px = def.plant.x; D.pz = def.plant.z; D.py = am.top;
+  D.total = dv.drops; D.timer = dv.first;
+  planter.position.set(D.px, D.py, D.pz); planter.visible = true;
+  stormRing.position.set(D.px, D.py + 0.02, D.pz);
+  stormRing.scale.setScalar(1.2); stormRing.visible = true;
+  updateDiveHud();
+}
+// impact ring on the mesa around the plant: tightens as the drop falls
+function updateStormMarker(dt) {
+  if (!D.active) { stormRing.visible = false; planter.visible = false; return; }
+  planter.visible = true;
+  stormRing.visible = true;
+  const dm = G.state === 'playing';
+  let op = 0, sc = 1.2;
+  if (dm && D.phase === 'charge') { op = 0.34 + 0.2 * Math.sin(G.clock * 18); sc = 1.18; }
+  else if (dm && D.phase === 'fall' && D.drop && D.drop.active) {
+    const h = clamp((D.drop.mesh.position.y - (D.py + 1.0)) / (G.def.dive.slowAt + 0.4), 0, 1);
+    op = 0.8; sc = 0.42 + 0.78 * h;
+  } else if (D.finished) {
+    op = 0.5 + 0.3 * Math.sin(G.clock * 6); sc = 1.4;
+  }
+  D.markerOp = damp(D.markerOp, op, 14, dt);
+  D.markerScale = damp(D.markerScale, sc, 14, dt);
+  stormRingMat.opacity = D.markerOp;
+  stormRing.scale.setScalar(D.markerScale);
+}
+
+/* ---------------------------------------------------------------------
    Drops
    --------------------------------------------------------------------- */
 function spawnRainDrop(harmless) {
@@ -1287,7 +1522,8 @@ function spawnRainDrop(harmless) {
     const pl = platformAt(tx, tz); ty = pl ? pl.top : P.pos.y;
   }
   const Tf = Math.sqrt(2 * Math.max(2, sy - ty) / gd);
-  d.active = true; d.harmless = !!harmless; d.age = 0;
+  d.active = true; d.harmless = !!harmless; d.storm = false; d.age = 0;
+  d.grav = gd; d.r = 0.26; d.dmg = 0;
   d.mesh.visible = true;
   d.mesh.position.set(sx, sy, sz);
   d.mesh.scale.setScalar(rand(0.88, 1.02));
@@ -1298,11 +1534,23 @@ function sphereHit(p, cx, cy, cz, R, rr) {
   const dx = p.x - cx, dy = p.y - cy, dz = p.z - cz, rad = R + rr;
   return dx * dx + dy * dy + dz * dz < rad * rad;
 }
+// is a storm drop touching the horizontal, diving body? (only a dive blocks a big drop)
+function diveBodyHit(p, dr) {
+  if (!(P.diving || P.divePose > 0.5)) return false;
+  const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw);
+  const by = P.pos.y + DIVE.lift;
+  for (const s of DIVE_BODY) {
+    const cx = P.pos.x + fx * s.o, cz = P.pos.z + fz * s.o;
+    const dx = p.x - cx, dy = p.y - by, dz = p.z - cz, rr = s.r + dr;
+    if (dx * dx + dy * dy + dz * dz < rr * rr) return true;
+  }
+  return false;
+}
 function updateDrops(dt) {
-  const GD = 20;
   const pp = P.plantPos;
   for (const d of drops) {
     if (!d.active) continue;
+    const GD = d.grav || 20;
     d.vy -= GD * dt;
     const p = d.mesh.position;
     const oldY = p.y;
@@ -1311,19 +1559,36 @@ function updateDrops(dt) {
     // a little tumble while falling
     d.mesh.rotation.y += dt * 0.8;
     if (!d.harmless) {
-      // pot + canopy
-      if (sphereHit(p, pp.x, pp.y + 0.3, pp.z, 0.4, 0.26) || sphereHit(p, pp.x, pp.y + 0.95, pp.z, 0.72, 0.26)) {
-        const hp = _v1.set(p.x, p.y + 0.05, p.z);
-        deactivateDrop(d);
-        onPlantHit(hp);
-        continue;
-      }
-      // shoulders / back
-      if (sphereHit(p, P.pos.x, P.pos.y + 1.3, P.pos.z, 0.42, 0.26)) {
-        splash(_v1.set(p.x, p.y, p.z), 4, 0.65, false);
-        Sound.splatRoof();
-        deactivateDrop(d);
-        continue;
+      if (d.storm) {
+        // 1) the diving bodyguard takes the hit for the plant
+        const dr = d.r || 0.26;
+        if (diveBodyHit(p, dr)) { blockStormDrop(d, p); continue; }
+        // 2) otherwise the plant gets splashed
+        if (sphereHit(p, pp.x, pp.y + 0.3, pp.z, 0.42, dr) || sphereHit(p, pp.x, pp.y + 1.0, pp.z, 0.72, dr)) {
+          const hp = _v1.set(p.x, p.y + 0.05, p.z);
+          deactivateDrop(d);
+          D.drop = null;
+          onPlantHit(hp);
+          D.hold = Math.max(D.hold, 0.25);
+          resolveStormDrop(false);
+          diveCallout('SPLASH!', true);
+          continue;
+        }
+      } else {
+        // pot + canopy
+        if (sphereHit(p, pp.x, pp.y + 0.3, pp.z, 0.4, 0.26) || sphereHit(p, pp.x, pp.y + 0.95, pp.z, 0.72, 0.26)) {
+          const hp = _v1.set(p.x, p.y + 0.05, p.z);
+          deactivateDrop(d);
+          onPlantHit(hp);
+          continue;
+        }
+        // shoulders / back
+        if (sphereHit(p, P.pos.x, P.pos.y + 1.3, P.pos.z, 0.42, 0.26)) {
+          splash(_v1.set(p.x, p.y, p.z), 4, 0.65, false);
+          Sound.splatRoof();
+          deactivateDrop(d);
+          continue;
+        }
       }
     }
     // canopy roofs
@@ -1347,11 +1612,13 @@ function updateDrops(dt) {
       if (dx * dx + dz * dz <= rr * rr && p.y <= pl.top + 0.02 && oldY > pl.top - 0.9) {
         splash(_v1.set(p.x, pl.top + 0.02, p.z), d.harmless ? 3 : 5, 0.85, true);
         Sound.splat();
-        deactivateDrop(d); hit = true; break;
+        deactivateDrop(d); hit = true;
+        if (d.storm) { D.drop = null; resolveStormDrop(false); }
+        break;
       }
     }
     if (hit) continue;
-    if (p.y < -9) deactivateDrop(d);
+    if (p.y < -9) { deactivateDrop(d); if (d.storm) { D.drop = null; resolveStormDrop(false); } }
   }
 }
 
@@ -1390,7 +1657,7 @@ function applyDamage(dmg, pos, guarded) {
 function onPlantHit(pos) {
   if (G.state !== 'playing') { Sound.splat(); return; }
   const guarded = P.guard > 0.5;
-  const dmg = G.def.cloud.dmg * lerp(1, 0.42, P.guard);
+  const dmg = (G.def.dive ? G.def.dive.dmg : G.def.cloud.dmg) * lerp(1, 0.42, P.guard);
   if (guarded) Sound.shieldHit(); else Sound.plink();
   applyDamage(dmg, pos, guarded);
 }
@@ -1411,7 +1678,123 @@ function getInputDir() {
   const rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
   return { x: rx * ix + fx * iz, z: rz * ix + fz * iz, mag: Math.min(1, len) };
 }
+/* ---------------------------------------------------------------------
+   SLOW MOTION bonus: the bodyguard's dive + arena movement
+   --------------------------------------------------------------------- */
+function startDive(inp) {
+  let dx, dz;
+  if (inp.mag > 0.3) { const l = Math.hypot(inp.x, inp.z) || 1; dx = inp.x / l; dz = inp.z / l; }
+  else {
+    // no direction held: launch straight at the plant (or along facing if standing on it)
+    dx = D.px - P.pos.x; dz = D.pz - P.pos.z;
+    const dd = Math.hypot(dx, dz);
+    if (dd > 0.45) { dx /= dd; dz /= dd; } else { dx = Math.sin(P.yaw); dz = Math.cos(P.yaw); }
+  }
+  P.diving = true; P.diveT = 0; P.diveDirX = dx; P.diveDirZ = dz; P.diveBuf = 0;
+  P.targetYaw = Math.atan2(dx, dz);
+  P.grounded = false; P.vy = DIVE.vy0; P.airTime = 0; P.diveCool = 0; P.landSquash = 0;
+  diveDust(P.pos.x, P.pos.y, P.pos.z, 6);
+  Sound.dive();
+}
+function endDive(landed) {
+  P.diving = false; P.diveCool = DIVE.cool;
+  P.vel.x = P.diveDirX * (landed ? 2.4 : 1.2); P.vel.z = P.diveDirZ * (landed ? 2.4 : 1.2);
+  P.vy = 0;
+  if (landed) { P.grounded = true; P.airTime = 0; P.landSquash = 0.85; Sound.land(); }
+}
+function updateDivePlayer(dt) {
+  const playing = G.state === 'playing';
+  const inp = playing ? getInputDir() : { x: 0, z: 0, mag: 0 };
+  const arena = D.arena;
+  P.guard = 0; P.sheltered = false; P.coyote = 0;
+  if (P.diveBuf > 0) P.diveBuf -= dt;
+  if (P.diveCool > 0) P.diveCool -= dt;
+
+  if (P.diving) {
+    if (!playing) {
+      P.diving = false;
+    } else {
+      P.diveT += dt;
+      const k = clamp(P.diveT / DIVE.dur, 0, 1);
+      const spd = lerp(DIVE.speed0, DIVE.speed1, k);
+      let nx = P.pos.x + P.diveDirX * spd * dt, nz = P.pos.z + P.diveDirZ * spd * dt;
+      let rim = false;
+      const lim = arena.r - 0.34;
+      const ox = nx - arena.x, oz = nz - arena.z, od = Math.hypot(ox, oz);
+      if (od > lim) { nx = arena.x + ox / od * lim; nz = arena.z + oz / od * lim; rim = true; }
+      // soar over the pot when high in the arc, shoulder past it when low
+      if (P.pos.y - arena.top < 0.5) {
+        const dx = nx - D.px, dz = nz - D.pz, dd = Math.hypot(dx, dz), keep = 1.0;
+        if (dd < keep) { if (dd > 1e-4) { nx = D.px + dx / dd * keep; nz = D.pz + dz / dd * keep; } else { nx = D.px + keep; } }
+      }
+      P.pos.x = nx; P.pos.z = nz;
+      P.vel.x = P.diveDirX * spd; P.vel.z = P.diveDirZ * spd;
+      P.vy -= DIVE.grav * dt;
+      P.pos.y += P.vy * dt;
+      P.airTime += dt;
+      P.yaw = dampAngle(P.yaw, P.targetYaw, 26, dt);
+      P.speed = spd;
+      if (P.pos.y <= arena.top) {
+        P.pos.y = arena.top; P.vy = 0;
+        diveDust(P.pos.x, arena.top, P.pos.z, 7);
+        endDive(true);
+      } else if (P.diveT >= DIVE.dur || rim) {
+        endDive(false);
+      }
+      return;
+    }
+  }
+
+  // ---- normal arena movement (a bit clumsy right after a dive) ----
+  const rec = P.diveCool > 0 ? DIVE.rec : 1;
+  const maxSpd = 6.35 * rec;
+  const tvx = inp.x * maxSpd, tvz = inp.z * maxSpd;
+  const acc = (inp.mag > 0.01 ? (P.grounded ? 54 : 30) : (P.grounded ? 48 : 5));
+  const dvx = tvx - P.vel.x, dvz = tvz - P.vel.z, dl = Math.hypot(dvx, dvz);
+  if (dl > 1e-5) { const st = Math.min(dl, acc * dt); P.vel.x += dvx / dl * st; P.vel.z += dvz / dl * st; }
+
+  if (playing && P.diveBuf > 0 && P.diveCool <= 0 && P.grounded) { startDive(inp); return; }
+
+  let nx = P.pos.x + P.vel.x * dt, nz = P.pos.z + P.vel.z * dt;
+  const lim = arena.r - 0.34;
+  { const ox = nx - arena.x, oz = nz - arena.z, od = Math.hypot(ox, oz);
+    if (od > lim) { nx = arena.x + ox / od * lim; nz = arena.z + oz / od * lim; P.vel.x *= 0.25; P.vel.z *= 0.25; } }
+  // do not trample the plant while running around
+  if (P.pos.y < D.py + 0.7) {
+    const dx = nx - D.px, dz = nz - D.pz, dd = Math.hypot(dx, dz), keep = 0.88;
+    if (dd < keep) {
+      if (dd > 1e-4) { nx = D.px + dx / dd * keep; nz = D.pz + dz / dd * keep; } else { nx = D.px + keep; }
+    }
+  }
+  P.pos.x = nx; P.pos.z = nz;
+
+  if (!P.grounded) {
+    P.vy -= 29 * dt; if (P.vy < -32) P.vy = -32;
+    P.pos.y += P.vy * dt;
+    P.airTime += dt;
+    if (P.pos.y <= arena.top && P.vy <= 0) {
+      P.pos.y = arena.top; P.vy = 0; P.grounded = true;
+      if (P.airTime > 0.11) { Sound.land(); P.landSquash = Math.min(1, P.airTime * 2.3); }
+      P.airTime = 0;
+    }
+  } else {
+    P.pos.y = arena.top;
+  }
+
+  P.speed = Math.hypot(P.vel.x, P.vel.z);
+  if (inp.mag > 0.05 && P.speed > 0.4) P.targetYaw = Math.atan2(P.vel.x, P.vel.z);
+  P.yaw = dampAngle(P.yaw, P.targetYaw, 11, dt);
+  if (P.grounded && P.speed > 0.35) {
+    P.phase += P.speed * dt * 2.25;
+    const idx = Math.floor(P.phase / Math.PI);
+    if (idx !== P.stepIdx) { P.stepIdx = idx; Sound.step(); }
+  } else {
+    P.phase = damp(P.phase, Math.round(P.phase / Math.PI) * Math.PI, 8, dt);
+  }
+}
+
 function updatePlayer(dt) {
+  if (isDiveMode()) { updateDivePlayer(dt); return; }
   const playing = G.state === 'playing';
   const inp = playing ? getInputDir() : { x: 0, z: 0, mag: 0 };
   const guardHeld = playing && !!(keys['shift'] || touch.hide);
@@ -1535,6 +1918,7 @@ const POLE_GUARD_L = new T.Vector3(1.0, -0.8, -0.2);
 const _hand = new T.Vector3(), _tgt = new T.Vector3(), _q = new T.Quaternion();
 const _qA = new T.Quaternion(), _qB = new T.Quaternion(), _qC = new T.Quaternion(), _qD = new T.Quaternion();
 const _ikD = new T.Vector3(), _ikP = new T.Vector3(), _ikU = new T.Vector3(), _ikE = new T.Vector3(), _ikF = new T.Vector3();
+const _e1 = new T.Euler();
 
 function solveArmIK(arm, target, pole, L1, L2) {
   const s = arm.shoulder.position;
@@ -1565,18 +1949,25 @@ function updateCharacter(dt) {
   ch.root.position.copy(P.pos);
   ch.root.rotation.y = P.yaw;
 
+  const dm = isDiveMode();
+  P.divePose = damp(P.divePose, P.diving ? 1 : 0, P.diving ? 26 : 11, dt);
+  const dp = smooth(0, 1, P.divePose);
+  // the whole body pitches forward into a horizontal superman dive, lifted off the ground
+  ch.body.position.y = dp * DIVE.lift;
+  ch.body.rotation.x = dp * (Math.PI / 2 - 0.10 - clamp(P.vy * 0.03, -0.18, 0.14));
+
   const spN = clamp(P.speed / 6.35, 0, 1);
   const guard = P.guard;
   const mood = st === 'won' ? 1 : (st === 'lost' ? -1 : 0);
 
   // ---- torso, hips, head ----
-  let hunch = guard * 0.62;
+  let hunch = dm ? 0 : guard * 0.62;
   if (st === 'lost') hunch = 0.34;
   const bob = (P.grounded ? Math.abs(Math.sin(P.phase)) * 0.05 * spN : 0) + Math.sin(t * 2.0) * 0.008;
   ch.hips.position.y = 0.98 - 0.085 * hunch - 0.075 * P.landSquash + bob;
-  ch.torso.rotation.x = hunch + spN * 0.09 + 0.16 * P.landSquash + (mood === 1 ? -0.07 : 0);
-  ch.torso.rotation.z = Math.sin(P.phase) * 0.035 * spN + Math.sin(t * 1.3) * 0.012 + (mood === 1 ? Math.sin(t * 7) * 0.05 : 0);
-  ch.head.rotation.x = -hunch * 0.55 - spN * 0.06 + (mood === -1 ? 0.38 : 0) + Math.sin(t * 1.7) * 0.02 + (mood === 1 ? -0.18 : 0);
+  ch.torso.rotation.x = lerp(hunch + spN * 0.09 + 0.16 * P.landSquash + (mood === 1 ? -0.07 : 0), -0.16, dp);
+  ch.torso.rotation.z = (Math.sin(P.phase) * 0.035 * spN + Math.sin(t * 1.3) * 0.012 + (mood === 1 ? Math.sin(t * 7) * 0.05 : 0)) * (1 - dp);
+  ch.head.rotation.x = lerp(-hunch * 0.55 - spN * 0.06 + (mood === -1 ? 0.38 : 0) + Math.sin(t * 1.7) * 0.02 + (mood === 1 ? -0.18 : 0), -0.92, dp);
   ch.head.rotation.z = -ch.torso.rotation.z * 0.7;
 
   // ---- legs ----
@@ -1594,6 +1985,11 @@ function updateCharacter(dt) {
     rk = Math.max(0, Math.sin(P.phase + Math.PI - 0.8)) * 1.02 * K + 0.05;
   }
   if (st === 'lost') { lh = 0.05; rh = -0.05; lk = 0.1; rk = 0.1; }
+  if (dp > 0.001) {
+    // legs stretched out behind, tiny flutter
+    lh = lerp(lh, -0.10, dp); lk = lerp(lk, 0.07, dp);
+    rh = lerp(rh, 0.14, dp); rk = lerp(rk, 0.10, dp);
+  }
   ch.legL.hip.rotation.x = damp(ch.legL.hip.rotation.x, lh, 16, dt);
   ch.legL.knee.rotation.x = damp(ch.legL.knee.rotation.x, lk, 16, dt);
   ch.legR.hip.rotation.x = damp(ch.legR.hip.rotation.x, rh, 16, dt);
@@ -1606,6 +2002,7 @@ function updateCharacter(dt) {
   let fx, fz, fe;
   if (st === 'lost') { fx = 0.08; fz = 0.14; fe = -0.06; }
   else if (st === 'won') { fx = -0.15; fz = 2.5 + Math.sin(t * 9) * 0.1; fe = -0.08; }
+  else if (dm) { fx = -0.12 - Math.sin(P.phase + Math.PI) * 0.42 * spN; fz = 0.24; fe = -0.34; }
   else if (P.grounded) { fx = -0.2 - Math.sin(P.phase + Math.PI) * 0.5 * spN; fz = 0.84; fe = -0.42; }
   else { fx = -0.16; fz = 1.44; fe = -0.14; }
   FA.x = damp(FA.x, fx, 14, dt); FA.z = damp(FA.z, fz, 14, dt); FA.e = damp(FA.e, fe, 14, dt);
@@ -1618,12 +2015,28 @@ function updateCharacter(dt) {
     ch.armL.shoulder.quaternion.slerpQuaternions(_qA, _qC, guard);
     ch.armL.elbow.quaternion.slerpQuaternions(_qB, _qD, guard);
   }
+  // bonus dive mode: both arms swept back along the body during the dive
+  if (dm && st !== 'lost' && st !== 'won') {
+    if (dp > 0.01) {
+      _tgt.set(0.40, -0.12, -0.03);
+      _qA.copy(ch.armL.shoulder.quaternion); _qB.copy(ch.armL.elbow.quaternion);
+      solveArmIK(ch.armL, _tgt, POLE_GUARD_L, L1_ARM, L2_ARM);
+      _qC.copy(ch.armL.shoulder.quaternion); _qD.copy(ch.armL.elbow.quaternion);
+      ch.armL.shoulder.quaternion.slerpQuaternions(_qA, _qC, dp);
+      ch.armL.elbow.quaternion.slerpQuaternions(_qB, _qD, dp);
+    }
+  }
 
   // ---- plant arm (right, IK) ----
   if (st === 'lost') {
     _tgt.set(-0.44, 0.3, 0.36);
   } else if (st === 'won') {
     _tgt.set(-0.76, 1.37 + Math.sin(t * 8) * 0.035, 0.06);
+  } else if (dm) {
+    // hand up at the visor, scanning the sky for the next drop
+    _tgt.set(-0.175 + Math.sin(t * 1.7) * 0.018, 0.975 + Math.sin(t * 5.5) * 0.014 + bob * 0.4, 0.30);
+    _v3.set(-0.40, -0.12, -0.03);
+    _tgt.lerp(_v3, dp);
   } else {
     let ax, ay, az;
     if (P.grounded) { ax = -0.78 + Math.sin(t * 1.3) * 0.014; ay = 1.21 + Math.sin(t * 1.9) * 0.022 + bob * 0.55; az = 0.1; }
@@ -1640,17 +2053,24 @@ function updateCharacter(dt) {
   if (dl > maxR) { _v2.multiplyScalar(maxR / dl); _tgt.copy(sh).add(_v2); }
   solveArmIK(ch.armR, _tgt, guard > 0.5 ? POLE_GUARD : POLE_CARRY, L1_ARM, L2_ARM);
 
-  // put the plant in the right hand, upright
+  // put the plant in the right hand, upright (bonus mode: it stays potted on the arena)
   ch.root.updateMatrixWorld(true);
   ch.armR.tip.getWorldPosition(_hand);
   const pl = PLANT.group;
-  pl.position.set(_hand.x, _hand.y - 0.07, _hand.z);
-  const cyw = Math.cos(P.yaw), syw = Math.sin(P.yaw);
-  const lvx = P.vel.x * cyw - P.vel.z * syw; // right (+ is character's left)
-  const lvz = P.vel.x * syw + P.vel.z * cyw; // forward
-  pl.rotation.y = P.yaw;
-  pl.rotation.x = clamp(-lvz * 0.016, -0.12, 0.12) + Math.sin(t * 1.6) * 0.022 - P.hitDip * 0.35 + (st === 'lost' ? 0.25 : 0);
-  pl.rotation.z = clamp(lvx * 0.016, -0.12, 0.12) + Math.sin(t * 1.25 + 1) * 0.02;
+  if (dm) {
+    pl.position.set(D.px, D.py, D.pz);
+    pl.rotation.y = 0.35 + Math.sin(t * 0.35) * 0.05;
+    pl.rotation.x = Math.sin(t * 1.6) * 0.02 + P.hitDip * 0.36;
+    pl.rotation.z = Math.sin(t * 1.25 + 1) * 0.03 + P.hitDip * 0.12 * Math.sin(t * 23);
+  } else {
+    pl.position.set(_hand.x, _hand.y - 0.07, _hand.z);
+    const cyw = Math.cos(P.yaw), syw = Math.sin(P.yaw);
+    const lvx = P.vel.x * cyw - P.vel.z * syw; // right (+ is character's left)
+    const lvz = P.vel.x * syw + P.vel.z * cyw; // forward
+    pl.rotation.y = P.yaw;
+    pl.rotation.x = clamp(-lvz * 0.016, -0.12, 0.12) + Math.sin(t * 1.6) * 0.022 - P.hitDip * 0.35 + (st === 'lost' ? 0.25 : 0);
+    pl.rotation.z = clamp(lvx * 0.016, -0.12, 0.12) + Math.sin(t * 1.25 + 1) * 0.02;
+  }
   P.plantPos.copy(pl.position);
 
   // wetness look: darker, glossier leaves that droop as the plant gets soaked
@@ -1720,9 +2140,11 @@ function updateHud(force) {
 let bannerTimer = null, bannerOutTimer = null;
 function showBanner(i) {
   const def = LEVELS[i], b = $('banner');
-  $('banner-kicker').textContent = 'LEVEL ' + (i + 1) + ' OF ' + LEVELS.length;
+  $('banner-kicker').textContent = IS_BONUS(i) ? 'BONUS MODE' : ('LEVEL ' + (i + 1) + ' OF ' + CAMPAIGN);
   $('banner-title').textContent = def.name;
   $('banner-tip').textContent = def.tip;
+  $('banner-tip').classList.toggle('long', IS_BONUS(i));
+  b.classList.toggle('long', IS_BONUS(i));
   b.classList.remove('hidden', 'out');
   b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
   clearTimeout(bannerTimer); clearTimeout(bannerOutTimer);
@@ -1739,6 +2161,7 @@ function refreshPicker() {
   const wrap = $('level-picker');
   wrap.innerHTML = '';
   LEVELS.forEach((L, i) => {
+    if (IS_BONUS(i)) return; // bonus mode has its own card below the grid
     const unlocked = i < G.best.unlocked;
     const b = document.createElement('button');
     b.className = 'lvl-btn';
@@ -1751,6 +2174,12 @@ function refreshPicker() {
     if (unlocked) b.addEventListener('click', () => { Sound.init(); Sound.resume(); Sound.click(); beginPlay(i); });
     wrap.appendChild(b);
   });
+  // bonus mode card (always open, never locked)
+  const bs = $('bonus-stars');
+  if (bs && BONUS_INDEX >= 0) {
+    const st = G.best.stars[BONUS_INDEX] || 0;
+    bs.innerHTML = [0, 1, 2].map(k => '<span class="' + (k < st ? '' : 'off') + '">★</span>').join('');
+  }
 }
 
 /* ---------------------------------------------------------------------
@@ -1770,19 +2199,25 @@ function loadLevel(index, mode) {
     levelGroup.add(makeShelter(s));
     return { x: s.x, z: s.z, top: s.top, yaw: s.yaw || 0, w: s.w, d: s.d, halfW: s.w / 2 + 0.42, halfD: s.d / 2 + 0.42, roofY: s.top + SHELTER_H + 0.34, eaveY: s.top + SHELTER_H - 0.02, rise: 0.66 };
   });
-  const gp = platformAt(def.goal.x, def.goal.z);
-  G.goal = makeGoal(def.goal.x, def.goal.z, gp ? gp.top : 0);
-  levelGroup.add(G.goal.group);
+  if (def.goal) {
+    const gp = platformAt(def.goal.x, def.goal.z);
+    G.goal = makeGoal(def.goal.x, def.goal.z, gp ? gp.top : 0);
+    levelGroup.add(G.goal.group);
+  } else {
+    G.goal = null;
+  }
   bgGroup = buildBackground(def.seed, G.platforms);
   scene.add(bgGroup);
 
   resetFxPools();
+  resetDiveState();
   // player
   P.pos.set(def.start.x, platformAt(def.start.x, def.start.z) ? platformAt(def.start.x, def.start.z).top : 0, def.start.z);
   P.vel.set(0, 0, 0); P.vy = 0; P.grounded = true; P.coyote = 0; P.jumpBuf = 0; P.airTime = 0;
   P.yaw = def.start.yaw ?? Math.PI; P.targetYaw = P.yaw;
   P.guard = 0; P.hitDip = 0; P.wet = 0; P.onGoal = 0; P.speed = 0; P.phase = 0; P.landSquash = 0; P.stepIdx = 0;
   P.sheltered = false; P.plantPosInit = false;
+  P.diving = false; P.diveT = 0; P.diveCool = 0; P.diveBuf = 0; P.divePose = 0; P.diveDirX = 0; P.diveDirZ = 1;
   P.lastSafe.set(def.start.x, P.pos.y, def.start.z);
   FA.x = -0.2; FA.z = 0.84; FA.e = -0.42;
   CH.legL.hip.rotation.set(0, 0, 0.045); CH.legR.hip.rotation.set(0, 0, -0.045);
@@ -1797,9 +2232,14 @@ function loadLevel(index, mode) {
   P.plantPosInit = true;
   updateCamera(0.016);
   updateHud(true);
-  $('hud-num').textContent = index + 1;
+  const dmL = IS_BONUS(index);
+  $('hud-num').textContent = dmL ? '★' : (index + 1);
   $('hud-name').textContent = def.name;
   $('hud-time').textContent = '0:00.0';
+  $('touch').classList.toggle('dive', dmL);
+  $('touch-jump').textContent = dmL ? 'DIVE' : 'JUMP';
+  $('touch-hide').textContent = dmL ? 'DIVE' : 'HUNCH';
+  updateDiveHud();
 }
 function beginPlay(index) {
   Sound.init(); Sound.resume();
@@ -1831,10 +2271,11 @@ function winLevel() {
   const stars = d >= 75 ? 3 : (d >= 50 ? 2 : 1);
   G.winStars = stars;
   G.best.stars[G.levelIndex] = Math.max(G.best.stars[G.levelIndex] || 0, stars);
-  G.best.unlocked = Math.min(LEVELS.length, Math.max(G.best.unlocked, G.levelIndex + 2));
+  if (!IS_BONUS(G.levelIndex)) G.best.unlocked = Math.min(CAMPAIGN, Math.max(G.best.unlocked, G.levelIndex + 2));
   saveProgress();
   Sound.win();
-  burstSparkle(G.goal.x, G.goal.baseY + 1.6, G.goal.z, 34);
+  if (G.goal) burstSparkle(G.goal.x, G.goal.baseY + 1.6, G.goal.z, 34);
+  else if (D.active) burstSparkle(D.px, D.py + 1.5, D.pz, 34);
   flashWhite(0.3);
   cam.shake = 0.18;
   updateTouch();
@@ -1848,16 +2289,26 @@ function loseLevel() {
   updateTouch();
 }
 function showWinOverlay() {
-  const last = G.levelIndex === LEVELS.length - 1;
-  $('win-kicker').textContent = last ? 'ALL MESAS CLEARED' : 'LEVEL ' + (G.levelIndex + 1) + ' OF ' + LEVELS.length + ' COMPLETE';
-  $('win-title').textContent = last ? 'EVERY PLANT DRY!' : 'PLANT STAYED DRY!';
+  const last = G.levelIndex === CAMPAIGN - 1;
+  const bonus = IS_BONUS(G.levelIndex);
   const s = G.winStars;
-  $('win-stars').innerHTML = [0, 1, 2].map(i => i < s ? '<span class="on">★</span>' : '<span class="off">★</span>').join('');
   const best = G.best.stars[G.levelIndex] || 0;
-  $('win-stats').textContent = 'Dryness left ' + Math.round(G.dryness) + '%  ·  Time ' + fmtTime(G.playTime) + '  ·  Best ' + '★'.repeat(best) + '☆'.repeat(3 - best);
-  $('win-note').textContent = s === 3 ? 'Not a single leaf out of place.' : (s === 2 ? 'A little damp around the edges, but thriving.' : 'Alive! Barely. That cloud almost had it.');
-  $('btn-next').textContent = last ? 'BACK TO MENU' : 'NEXT MESA →';
-  $('btn-win-menu').style.display = last ? 'none' : '';
+  if (bonus) {
+    $('win-kicker').textContent = 'BONUS MODE COMPLETE';
+    $('win-title').textContent = 'GUARD OF THE YEAR!';
+    $('win-stats').textContent = 'Drops blocked ' + D.blocks + ' / ' + D.total + '  ·  Dryness left ' + Math.round(G.dryness) + '%  ·  Best ' + '★'.repeat(best) + '☆'.repeat(3 - best);
+    $('win-note').textContent = s === 3 ? 'Not a drop touched a leaf. The cloud is filing a complaint.' : (s === 2 ? 'A few splashes got through, but the plant lives to photosynthesize another day.' : 'Soggy, soaked, and still standing. The plant wants a rematch.');
+    $('btn-next').textContent = 'BACK TO MENU';
+    $('btn-win-menu').style.display = 'none';
+  } else {
+    $('win-kicker').textContent = last ? 'ALL MESAS CLEARED' : 'LEVEL ' + (G.levelIndex + 1) + ' OF ' + CAMPAIGN + ' COMPLETE';
+    $('win-title').textContent = last ? 'EVERY PLANT DRY!' : 'PLANT STAYED DRY!';
+    $('win-stats').textContent = 'Dryness left ' + Math.round(G.dryness) + '%  ·  Time ' + fmtTime(G.playTime) + '  ·  Best ' + '★'.repeat(best) + '☆'.repeat(3 - best);
+    $('win-note').textContent = s === 3 ? 'Not a single leaf out of place.' : (s === 2 ? 'A little damp around the edges, but thriving.' : 'Alive! Barely. That cloud almost had it.');
+    $('btn-next').textContent = last ? 'BACK TO MENU' : 'NEXT MESA →';
+    $('btn-win-menu').style.display = last ? 'none' : '';
+  }
+  $('win-stars').innerHTML = [0, 1, 2].map(i => i < s ? '<span class="on">★</span>' : '<span class="off">★</span>').join('');
   showOverlay('overlay-win');
 }
 function togglePause() {
@@ -1884,6 +2335,7 @@ function toggleMute() {
    Simulation step
    --------------------------------------------------------------------- */
 function step(dt) {
+  // dt is real time; the dive bonus mode slows the simulation down, never the UI or camera
   // state timers
   if (G.state === 'intro') {
     G.introT += dt;
@@ -1903,19 +2355,46 @@ function step(dt) {
     if (keys['e']) cam.yaw = clamp(cam.yaw - 1.9 * dt, -1.4, 1.4);
   }
 
-  updatePlayer(dt);
-  updateCharacter(dt);
-  updateCloud(dt);
-  updateDrops(dt);
-  updateFx(dt);
-  updateGoal(dt);
+  // ---- slow motion (bonus dive mode) ----
+  const dm = isDiveMode() && D.active;
+  let slowVis = false;
+  if (dm) {
+    if (D.hold > 0) D.hold = Math.max(0, D.hold - dt);
+    const want = diveSlowTarget();
+    slowVis = G.state === 'playing' && (want || D.hold > 0);
+    if (want && !D.slowOn) { D.slowOn = true; Sound.slowIn(); }
+    else if (!want && D.slowOn && D.slow < 0.3) { D.slowOn = false; Sound.slowOut(); }
+    if (G.state === 'playing' || G.state === 'won') {
+      D.slow = damp(D.slow, want ? 1 : 0, want ? 16 : 5.5, dt);
+      D.zoom = damp(D.zoom, want ? 1 : 0, want ? 11 : 3.4, dt);
+    } else {
+      D.slow = damp(D.slow, 0, 8, dt);
+      D.zoom = damp(D.zoom, 0, 4, dt);
+    }
+    // the storm advances on real time while waiting, simulation time while falling
+    if (G.state === 'playing' && D.finished) {
+      D.winT -= dt;
+      if (D.winT <= 0) winLevel();
+    }
+  } else if (D.slow > 0.001 || D.zoom > 0.001) {
+    D.slow = damp(D.slow, 0, 8, dt); D.zoom = damp(D.zoom, 0, 4, dt);
+  }
+  const sdt = dt * (dm ? lerp(1, G.def.dive.slow, D.slow) : 1);
+
+  updatePlayer(sdt);
+  updateCharacter(sdt);
+  updateCloud(sdt);
+  updateDrops(sdt);
+  updateFx(sdt);
+  updateGoal(sdt);
+  updateStormMarker(dt);
   updateCamera(dt);
 
   // goal check
   if (G.state === 'playing' && G.goal) {
     const g = G.goal, dx = P.pos.x - g.x, dz = P.pos.z - g.z;
     if (dx * dx + dz * dz < 1.25 * 1.25 && Math.abs(P.pos.y - g.baseY) < 0.7) {
-      P.onGoal += dt;
+      P.onGoal += sdt;
       if (P.onGoal > 0.22) winLevel();
     } else {
       P.onGoal = 0;
@@ -1925,6 +2404,9 @@ function step(dt) {
   if (G.state === 'playing' || G.state === 'intro' || G.state === 'won') $('hud-time').textContent = fmtTime(G.playTime);
   const pill = $('shelter-pill');
   if (P.sheltered && G.state === 'playing' && G.dryness > 0) pill.classList.add('on'); else pill.classList.remove('on');
+  const sm = $('slowmo-pill');
+  if (sm) sm.classList.toggle('on', slowVis);
+  $('fx-slow').style.opacity = dm ? (clamp(D.slow, 0, 1) * 0.62).toFixed(3) : '0';
 }
 
 /* ---------------------------------------------------------------------
@@ -1937,8 +2419,9 @@ function onKeyDown(e) {
   if (e.repeat) return;
   keys[k] = true;
   if (k === ' ' || k === 'spacebar') {
-    if (G.state === 'playing') P.jumpBuf = 0.15;
+    if (G.state === 'playing') { if (isDiveMode()) P.diveBuf = 0.16; else P.jumpBuf = 0.15; }
   }
+  if (k === 'shift' && G.state === 'playing' && isDiveMode()) P.diveBuf = 0.16;
   if (k === 'r') {
     if (G.state === 'playing' || G.state === 'intro' || G.state === 'paused' || G.state === 'won' || G.state === 'lost') restartLevel();
   }
@@ -2010,9 +2493,9 @@ const endJoy = e => {
 zone.addEventListener('pointerup', endJoy);
 zone.addEventListener('pointercancel', endJoy);
 const tjump = $('touch-jump'), thide = $('touch-hide');
-tjump.addEventListener('pointerdown', e => { e.preventDefault(); Sound.init(); Sound.resume(); if (G.state === 'playing') P.jumpBuf = 0.15; tjump.classList.add('on'); });
+tjump.addEventListener('pointerdown', e => { e.preventDefault(); Sound.init(); Sound.resume(); if (G.state === 'playing') { if (isDiveMode()) P.diveBuf = 0.16; else P.jumpBuf = 0.15; } tjump.classList.add('on'); });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => tjump.addEventListener(ev, () => tjump.classList.remove('on')));
-thide.addEventListener('pointerdown', e => { e.preventDefault(); touch.hide = true; thide.classList.add('on'); });
+thide.addEventListener('pointerdown', e => { e.preventDefault(); Sound.init(); Sound.resume(); if (isDiveMode()) { if (G.state === 'playing') P.diveBuf = 0.16; } else touch.hide = true; thide.classList.add('on'); });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => thide.addEventListener(ev, () => { touch.hide = false; thide.classList.remove('on'); }));
 
 // buttons
@@ -2021,7 +2504,8 @@ function bind(id, fn) {
   el.addEventListener('click', e => { Sound.init(); Sound.resume(); fn(e); try { el.blur(); } catch (err) { /* ignore */ } });
 }
 bind('btn-start', () => { Sound.click(); beginPlay(0); });
-bind('btn-next', () => { Sound.click(); if (G.levelIndex >= LEVELS.length - 1) showTitle(); else beginPlay(G.levelIndex + 1); });
+bind('btn-bonus', () => { Sound.click(); beginPlay(BONUS_INDEX); });
+bind('btn-next', () => { Sound.click(); if (IS_BONUS(G.levelIndex) || G.levelIndex >= CAMPAIGN - 1) showTitle(); else beginPlay(G.levelIndex + 1); });
 bind('btn-win-replay', () => { Sound.click(); beginPlay(G.levelIndex); });
 bind('btn-win-menu', () => { Sound.click(); showTitle(); });
 bind('btn-retry', () => { Sound.click(); beginPlay(G.levelIndex); });
@@ -2041,7 +2525,8 @@ function resize() {
   renderer.setSize(w, h, false);
   camera.aspect = w / Math.max(1, h);
   // keep the cloud in frame on narrow/portrait screens
-  camera.fov = w / h < 0.8 ? 68 : (w / h < 1.2 ? 62 : 58);
+  BASE_FOV = w / h < 0.8 ? 68 : (w / h < 1.2 ? 62 : 58);
+  camera.fov = BASE_FOV;
   camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', resize);
@@ -2078,5 +2563,5 @@ function boot() {
 boot();
 
 // tiny debug handle (handy for tinkering in the console)
-window.__KID = { build: 'v15', G, P, cam, cloud, LEVELS, beginPlay, showTitle, winLevel, loseLevel, spawnRainDrop, cfg: { CAM_DIST, CAM_HEIGHT, LOOK_Y, SHELTER_H }, scene, camera, keys, touch };
+window.__KID = { build: 'v16', G, P, cam, cloud, LEVELS, beginPlay, showTitle, winLevel, loseLevel, spawnRainDrop, cfg: { CAM_DIST, CAM_HEIGHT, LOOK_Y, SHELTER_H }, scene, camera, keys, touch, D, DIVE, IS_BONUS, BONUS_INDEX, CAMPAIGN, startDive, spawnStormDrop, resolveStormDrop, resetDiveState };
 })();

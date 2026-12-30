@@ -10,7 +10,7 @@
 <body>
 <div id="app">
   <canvas id="scene"></canvas>
-  <div id="fx"><div id="fx-blue"></div><div id="fx-white"></div></div>
+  <div id="fx"><div id="fx-slow"></div><div id="fx-blue"></div><div id="fx-white"></div></div>
 
   <!-- ======================= HUD ======================= -->
   <div id="hud" class="hidden">
@@ -27,6 +27,12 @@
         <div id="meter-shine"></div>
       </div>
       <div id="shelter-pill"><i></i>SHELTERED — the canopy has you covered</div>
+      <div id="dive-pill" class="hidden">
+        <span class="dp"><b id="dive-drop">1 / 10</b><em>DROP</em></span>
+        <span class="dp-sep"></span>
+        <span class="dp"><b id="dive-saved">0</b><em>SAVED</em></span>
+      </div>
+      <div id="slowmo-pill"><i></i>SLOW MOTION</div>
     </div>
     <div class="hud-right">
       <div id="hud-time" title="Time">0:00.0</div>
@@ -41,6 +47,8 @@
       </button>
     </div>
   </div>
+
+  <div id="dive-callout" aria-hidden="true">SAVED!</div>
 
   <div id="banner" class="hidden">
     <div id="banner-kicker">LEVEL 1</div>
@@ -57,15 +65,23 @@
       <button id="btn-start" class="btn btn-primary">START THE DRIZZLE</button>
       <div class="picker-label">OR JUMP TO A LEVEL</div>
       <div id="level-picker" class="level-picker"></div>
+      <button id="btn-bonus" class="bonus-btn" title="Bonus mode: slow-motion dive blocking">
+        <span class="bb-tag">NEW</span>
+        <span class="bb-main">
+          <span class="bb-title">BONUS · SLOW MOTION</span>
+          <span class="bb-desc">The plant stays put, time slows down, and you dive to take the hit. <b>SPACE / SHIFT</b> = dive.</span>
+        </span>
+        <span class="bb-stars" id="bonus-stars"><span class="off">★</span><span class="off">★</span><span class="off">★</span></span>
+      </button>
       <div class="controls-grid">
         <div><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span class="what">move</span></div>
-        <div><span class="keys"><kbd class="wide">Space</kbd></span><span class="what">jump</span></div>
-        <div><span class="keys"><kbd class="wide">Shift</kbd></span><span class="what">hunch over the plant — most drops bounce off you</span></div>
+        <div><span class="keys"><kbd class="wide">Space</kbd></span><span class="what">jump · dive in bonus mode</span></div>
+        <div><span class="keys"><kbd class="wide">Shift</kbd></span><span class="what">hunch over the plant — or dive in bonus mode</span></div>
         <div><span class="keys"><kbd>Q</kbd><kbd>E</kbd><span class="or">/</span><kbd class="wide">drag</kbd></span><span class="what">turn the camera</span></div>
         <div><span class="keys"><kbd>R</kbd></span><span class="what">restart level</span></div>
         <div><span class="keys"><kbd>M</kbd></span><span class="what">mute</span></div>
       </div>
-      <div class="credit">Inspired by a reel from <b>@elevate.gamedev</b> — “my game is about keeping a plant dry, so i added a rain cloud.”</div>
+      <div class="credit">Inspired by reels from <b>@elevate.gamedev</b> — “my game is about keeping a plant dry, so i added a rain cloud” … “so i added slow motion.”</div>
     </div>
   </div>
 
