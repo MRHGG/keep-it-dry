@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#2f6fd6">
+<title>Keep It Dry — a tiny game about a plant and a rain cloud</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+  <div id="fx"><div id="fx-blue"></div><div id="fx-white"></div></div>
+
+  <!-- ======================= HUD ======================= -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div id="hud-chip"><span id="hud-num">1</span><span class="sep"></span><span id="hud-name">FIRST DRIZZLE</span></div>
+    </div>
+    <div class="hud-center">
+      <div class="meter-head">
+        <span class="meter-label">PLANT DRYNESS</span>
+        <span id="meter-pct">100%</span>
+      </div>
+      <div id="meter">
+        <div id="meter-fill"></div>
+        <div id="meter-shine"></div>
+      </div>
+      <div id="shelter-pill"><i></i>SHELTERED — the canopy has you covered</div>
+    </div>
+    <div class="hud-right">
+      <div id="hud-time" title="Time">0:00.0</div>
+      <button id="btn-mute" class="icon-btn" title="Mute (M)" aria-label="Mute">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path class="spk" d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button id="btn-pause" class="icon-btn" title="Pause (Esc)" aria-label="Pause">
+        <svg viewBox="0 0 24 24" width="20" height="20"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>
+      </button>
+      <button id="btn-restart" class="icon-btn" title="Restart level (R)" aria-label="Restart level">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M19 4.5V8h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="banner" class="hidden">
+    <div id="banner-kicker">LEVEL 1</div>
+    <div id="banner-title">FIRST DRIZZLE</div>
+    <div id="banner-tip">Reach the sunny pad. Keep the plant dry!</div>
+  </div>
+
+  <!-- ======================= TITLE ======================= -->
+  <div id="overlay-title" class="overlay">
+    <div class="card title-card">
+      <div class="kicker">a tiny game about a plant, a suit, and a very unhelpful cloud</div>
+      <h1>KEEP IT <span class="hl">DRY</span></h1>
+      <p class="lede">The plant must not get wet. The cloud has other plans. Hop across the mesa tops, duck under the striped canopies, and carry your plant to the sunny pad before the storm wins.</p>
+      <button id="btn-start" class="btn btn-primary">START THE DRIZZLE</button>
+      <div class="picker-label">OR JUMP TO A LEVEL</div>
+      <div id="level-picker" class="level-picker"></div>
+      <div class="controls-grid">
+        <div><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span class="what">move</span></div>
+        <div><span class="keys"><kbd class="wide">Space</kbd></span><span class="what">jump</span></div>
+        <div><span class="keys"><kbd class="wide">Shift</kbd></span><span class="what">hunch over the plant — most drops bounce off you</span></div>
+        <div><span class="keys"><kbd>Q</kbd><kbd>E</kbd><span class="or">/</span><kbd class="wide">drag</kbd></span><span class="what">turn the camera</span></div>
+        <div><span class="keys"><kbd>R</kbd></span><span class="what">restart level</span></div>
+        <div><span class="keys"><kbd>M</kbd></span><span class="what">mute</span></div>
+      </div>
+      <div class="credit">Inspired by a reel from <b>@elevate.gamedev</b> — “my game is about keeping a plant dry, so i added a rain cloud.”</div>
+    </div>
+  </div>
+
+  <!-- ======================= WIN ======================= -->
+  <div id="overlay-win" class="overlay hidden">
+    <div class="card result-card">
+      <div class="kicker" id="win-kicker">LEVEL 1 COMPLETE</div>
+      <h2 id="win-title">PLANT STAYED DRY!</h2>
+      <div id="win-stars" class="stars"><span>★</span><span>★</span><span>★</span></div>
+      <div id="win-stats" class="stats">Dryness left 82% · Time 0:41</div>
+      <p id="win-note" class="note">Not a single leaf out of place.</p>
+      <div class="btn-row">
+        <button id="btn-next" class="btn btn-primary">NEXT MESA →</button>
+        <button id="btn-win-replay" class="btn btn-ghost">Replay</button>
+        <button id="btn-win-menu" class="btn btn-ghost">Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= LOSE ======================= -->
+  <div id="overlay-lose" class="overlay hidden">
+    <div class="card result-card">
+      <div class="kicker">SPLASH</div>
+      <h2 class="blue">SOAKED!</h2>
+      <div class="sad-plant" aria-hidden="true">
+        <svg viewBox="0 0 120 90" width="120" height="90">
+          <path d="M28 46 q-16 -20 -22 -8 q10 8 20 12z" fill="#2f7a4f"/>
+          <path d="M92 46 q16 -20 22 -8 q-10 8 -20 12z" fill="#2f7a4f"/>
+          <path d="M60 48 q-4 -26 -2 -38 q10 16 6 38z" fill="#358a58"/>
+          <path d="M42 48 h36 l-5 26 h-26z" fill="#b65a33"/>
+          <rect x="39" y="44" width="42" height="8" rx="3" fill="#cf6c3f"/>
+          <circle cx="50" cy="58" r="3" fill="#1b2430"/><circle cx="70" cy="58" r="3" fill="#1b2430"/>
+          <path d="M52 68 q8 -6 16 0" fill="none" stroke="#1b2430" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M100 12 q2 7 6 9 q-7 1 -9 6 q-2 -7 -7 -8 q6 -1 10 -7z" fill="#3b97ff" opacity=".9"/>
+          <path d="M16 20 q1.6 5 4.5 6.5 q-5 .8 -6.5 4.5 q-1.5 -5 -5 -6 q4.4 -.8 7 -5z" fill="#3b97ff" opacity=".75"/>
+        </svg>
+      </div>
+      <p class="note">That cloud had it out for you. Shake it off — the plant believes in you.</p>
+      <div class="btn-row">
+        <button id="btn-retry" class="btn btn-primary">TRY AGAIN</button>
+        <button id="btn-lose-menu" class="btn btn-ghost">Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= PAUSE ======================= -->
+  <div id="overlay-pause" class="overlay hidden">
+    <div class="card result-card small">
+      <div class="kicker">TAKE A BREATH</div>
+      <h2>PAUSED</h2>
+      <p class="note">The cloud will wait. Probably.</p>
+      <div class="btn-row">
+        <button id="btn-resume" class="btn btn-primary">RESUME</button>
+        <button id="btn-pause-replay" class="btn btn-ghost">Restart</button>
+        <button id="btn-pause-menu" class="btn btn-ghost">Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= TOUCH ======================= -->
+  <div id="touch" class="hidden">
+    <div id="touch-zone">
+      <div id="touch-base"><div id="touch-knob"></div></div>
+    </div>
+    <div id="touch-btns">
+      <button id="touch-hide" class="tbtn tbtn-small">HUNCH</button>
+      <button id="touch-jump" class="tbtn">JUMP</button>
+    </div>
+  </div>
+</div>
+
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
