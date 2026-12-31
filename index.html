@@ -19,7 +19,7 @@
     </div>
     <div class="hud-center">
       <div class="meter-head">
-        <span class="meter-label">PLANT DRYNESS</span>
+        <span class="meter-label" id="meter-label">PLANT DRYNESS</span>
         <span id="meter-pct">100%</span>
       </div>
       <div id="meter">
@@ -33,6 +33,11 @@
         <span class="dp"><b id="dive-saved">0</b><em>SAVED</em></span>
       </div>
       <div id="slowmo-pill"><i></i>SLOW MOTION</div>
+      <div id="cat-pill" class="hidden">
+        <span class="dp"><b id="cat-swipe">1 / 10</b><em>SWIPE</em></span>
+        <span class="dp-sep"></span>
+        <span class="dp"><b id="cat-dodged">0</b><em>DODGED</em></span>
+      </div>
     </div>
     <div class="hud-right">
       <div id="hud-time" title="Time">0:00.0</div>
@@ -61,28 +66,38 @@
     <div class="card title-card">
       <div class="kicker">a tiny game about a plant, a suit, and a very unhelpful cloud</div>
       <h1>KEEP IT <span class="hl">DRY</span></h1>
-      <p class="lede">The plant must not get wet. The cloud has other plans. Hop across 40 levels in five biomes, duck under the striped canopies, and carry your plant to the sunny pad before the storm wins.</p>
+      <p class="lede">The plant must not get wet. The cloud has other plans. Cross 40 levels in five biomes — then survive two bonus challenges: a slow-motion storm, and a cat that wants a bite.</p>
       <button id="btn-start" class="btn btn-primary">START THE DRIZZLE</button>
       <div class="picker-label">OR JUMP TO A LEVEL</div>
       <div id="biome-bar" class="biome-bar" role="tablist" aria-label="Biomes"></div>
       <div id="level-picker" class="level-picker"></div>
-      <button id="btn-bonus" class="bonus-btn" title="Bonus mode: slow-motion dive blocking">
-        <span class="bb-tag">NEW</span>
-        <span class="bb-main">
-          <span class="bb-title">BONUS · SLOW MOTION</span>
-          <span class="bb-desc">The plant stays put, time slows down, and you dive to take the hit. <b>SPACE / SHIFT</b> = dive.</span>
-        </span>
-        <span class="bb-stars" id="bonus-stars"><span class="off">★</span><span class="off">★</span><span class="off">★</span></span>
-      </button>
+      <div class="bonus-row">
+        <button id="btn-bonus" class="bonus-btn" title="Bonus mode: slow-motion dive blocking">
+          <span class="bb-head">
+            <span class="bb-tag">BONUS</span>
+            <span class="bb-title">SLOW MOTION</span>
+            <span class="bb-stars" id="bonus-stars"><span class="off">★</span><span class="off">★</span><span class="off">★</span></span>
+          </span>
+          <span class="bb-desc">Plant stays put and time slows — dive to block the drop. <b>SPACE / SHIFT</b> = dive.</span>
+        </button>
+        <button id="btn-cat" class="bonus-btn cat-btn" title="Bonus mode: keep the pot away from the cat">
+          <span class="bb-head">
+            <span class="bb-tag">NEW</span>
+            <span class="bb-title">CAT BURGLAR</span>
+            <span class="bb-stars" id="cat-stars"><span class="off">★</span><span class="off">★</span><span class="off">★</span></span>
+          </span>
+          <span class="bb-desc">A cat wants a bite! When it wiggles, <b>hold SHIFT / SPACE</b> to hoist the pot overhead — or sprint away!</span>
+        </button>
+      </div>
       <div class="controls-grid">
         <div><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span class="what">move</span></div>
-        <div><span class="keys"><kbd class="wide">Space</kbd></span><span class="what">jump · dive in bonus mode</span></div>
-        <div><span class="keys"><kbd class="wide">Shift</kbd></span><span class="what">hunch over the plant — or dive in bonus mode</span></div>
+        <div><span class="keys"><kbd class="wide">Space</kbd></span><span class="what">jump · dive in Slow Motion · hoist in Cat Burglar</span></div>
+        <div><span class="keys"><kbd class="wide">Shift</kbd></span><span class="what">hunch over the plant · hold to hoist it in Cat Burglar</span></div>
         <div><span class="keys"><kbd>Q</kbd><kbd>E</kbd><span class="or">/</span><kbd class="wide">drag</kbd></span><span class="what">turn the camera</span></div>
         <div><span class="keys"><kbd>R</kbd></span><span class="what">restart level</span></div>
         <div><span class="keys"><kbd>M</kbd></span><span class="what">mute</span></div>
       </div>
-      <div class="credit">Inspired by reels from <b>@elevate.gamedev</b> — “my game is about keeping a plant dry, so i added a rain cloud” … “so i added slow motion.”</div>
+      <div class="credit">Inspired by reels from <b>@elevate.gamedev</b> — “my game is about keeping a plant dry, so i added a rain cloud” … “so i added slow motion” … “so everybody requested a cat.”</div>
     </div>
   </div>
 
@@ -105,9 +120,9 @@
   <!-- ======================= LOSE ======================= -->
   <div id="overlay-lose" class="overlay hidden">
     <div class="card result-card">
-      <div class="kicker">SPLASH</div>
-      <h2 class="blue">SOAKED!</h2>
-      <div class="sad-plant" aria-hidden="true">
+      <div class="kicker" id="lose-kicker">SPLASH</div>
+      <h2 id="lose-title" class="blue">SOAKED!</h2>
+      <div class="sad-plant" id="lose-art-rain" aria-hidden="true">
         <svg viewBox="0 0 120 90" width="120" height="90">
           <path d="M28 46 q-16 -20 -22 -8 q10 8 20 12z" fill="#2f7a4f"/>
           <path d="M92 46 q16 -20 22 -8 q-10 8 -20 12z" fill="#2f7a4f"/>
@@ -120,7 +135,27 @@
           <path d="M16 20 q1.6 5 4.5 6.5 q-5 .8 -6.5 4.5 q-1.5 -5 -5 -6 q4.4 -.8 7 -5z" fill="#3b97ff" opacity=".75"/>
         </svg>
       </div>
-      <p class="note">That cloud had it out for you. Shake it off — the plant believes in you.</p>
+      <div class="sad-plant hidden" id="lose-art-cat" aria-hidden="true">
+        <svg viewBox="0 0 120 90" width="120" height="90">
+          <path d="M31 36 L22 10 L46 24 Z" fill="#f0a04a"/>
+          <path d="M89 36 L98 10 L74 24 Z" fill="#f0a04a"/>
+          <path d="M32 31 L27 17 L40 25 Z" fill="#f29aa0"/>
+          <path d="M88 31 L93 17 L80 25 Z" fill="#f29aa0"/>
+          <ellipse cx="60" cy="50" rx="35" ry="28" fill="#f0a04a"/>
+          <ellipse cx="60" cy="62" rx="17" ry="12" fill="#fff0d8"/>
+          <path d="M46 30 q2 8 0 12 M54 27 q2 9 0 14 M66 27 q-2 9 0 14 M74 30 q-2 8 0 12" fill="none" stroke="#d4762c" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M40 47 q6 -7 13 0" fill="none" stroke="#2c1f18" stroke-width="3" stroke-linecap="round"/>
+          <path d="M67 47 q6 -7 13 0" fill="none" stroke="#2c1f18" stroke-width="3" stroke-linecap="round"/>
+          <path d="M56 56 h8 l-4 4.6z" fill="#f28b93"/>
+          <ellipse cx="60" cy="66" rx="7.5" ry="5.5" fill="#7c2f33"/>
+          <path d="M60 68 q10 14 20 6 q-9 2 -14 -10z" fill="#4a9e46"/>
+          <path d="M60 68 q14 10 22 2" fill="none" stroke="#2f7a4f" stroke-width="2" stroke-linecap="round"/>
+          <path d="M28 56 l-12 -3 M29 61 l-11 3 M92 56 l12 -3 M91 61 l11 3" fill="none" stroke="#fff8ec" stroke-width="1.8" stroke-linecap="round" opacity=".9"/>
+          <path d="M100 14 q2 6 5.6 8 q-6 1 -8 5.4 q-1.6 -6 -6 -7.4 q5.2 -1 8.4 -6z" fill="#9be36a" opacity=".95"/>
+          <path d="M16 22 q1.5 4.4 4.2 6 q-4.6.8 -6 4.4 q-1.4 -4.6 -4.6 -5.8 q4 -.8 6.4 -4.6z" fill="#9be36a" opacity=".8"/>
+        </svg>
+      </div>
+      <p class="note" id="lose-note">That cloud had it out for you. Shake it off — the plant believes in you.</p>
       <div class="btn-row">
         <button id="btn-retry" class="btn btn-primary">TRY AGAIN</button>
         <button id="btn-lose-menu" class="btn btn-ghost">Menu</button>
@@ -133,7 +168,7 @@
     <div class="card result-card small">
       <div class="kicker">TAKE A BREATH</div>
       <h2>PAUSED</h2>
-      <p class="note">The cloud will wait. Probably.</p>
+      <p class="note" id="pause-note">The cloud will wait. Probably.</p>
       <div class="btn-row">
         <button id="btn-resume" class="btn btn-primary">RESUME</button>
         <button id="btn-pause-replay" class="btn btn-ghost">Restart</button>

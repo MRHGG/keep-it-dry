@@ -126,6 +126,11 @@ const Sound = (() => {
     },
     dive() { noise(0.24, { gain: 0.13, freq: 280, slideTo: 1500, q: 0.7 }); tone(210, 0.22, { type: 'sine', gain: 0.11, slideTo: 340 }); },
     diveSave() { noise(0.15, { gain: 0.13, freq: 900, q: 1.1, slideTo: 280 }); tone(420, 0.14, { type: 'triangle', gain: 0.18, slideTo: 840 }); tone(840, 0.24, { type: 'triangle', gain: 0.13, delay: 0.09, slideTo: 1260 }); tone(1260, 0.24, { type: 'sine', gain: 0.06, delay: 0.17 }); },
+    meow() { tone(640, 0.14, { type: 'triangle', gain: 0.12, slideTo: 840 }); tone(840, 0.30, { type: 'triangle', gain: 0.11, delay: 0.13, slideTo: 430 }); tone(840, 0.30, { type: 'sine', gain: 0.045, delay: 0.13, slideTo: 430 }); },
+    hiss() { noise(0.34, { gain: 0.085, freq: 3200, q: 1.3, slideTo: 5200 }); tone(520, 0.16, { type: 'triangle', gain: 0.07, slideTo: 760 }); },
+    pounce() { noise(0.16, { gain: 0.07, freq: 620, q: 0.9, slideTo: 1900 }); tone(280, 0.2, { type: 'sine', gain: 0.11, slideTo: 600 }); },
+    catMiss() { noise(0.11, { gain: 0.09, freq: 1700, q: 1.3, slideTo: 420 }); tone(500, 0.12, { type: 'triangle', gain: 0.1, slideTo: 780 }); tone(880, 0.2, { type: 'sine', gain: 0.055, delay: 0.07 }); },
+    chomp() { tone(150, 0.1, { type: 'triangle', gain: 0.2, slideTo: 70 }); noise(0.1, { gain: 0.15, freq: 520, q: 1.2, slideTo: 180 }); noise(0.09, { gain: 0.11, freq: 760, q: 1.2, slideTo: 240, delay: 0.11 }); tone(180, 0.09, { type: 'triangle', gain: 0.16, delay: 0.12, slideTo: 80 }); },
     slowIn() { tone(150, 0.55, { type: 'sine', gain: 0.2, slideTo: 44 }); noise(0.55, { gain: 0.06, type: 'lowpass', freq: 900, slideTo: 140, q: 0.7 }); },
     slowOut() { tone(62, 0.34, { type: 'sine', gain: 0.15, slideTo: 170 }); noise(0.28, { gain: 0.05, type: 'lowpass', freq: 220, slideTo: 1100, q: 0.7 }); },
     win() { [523, 659, 784, 1047, 1319].forEach((f, i) => { tone(f, 0.34, { type: 'triangle', gain: 0.15, delay: i * 0.085 }); tone(f * 2, 0.22, { type: 'sine', gain: 0.05, delay: i * 0.085 }); }); },
@@ -1082,10 +1087,39 @@ const LEVELS = [
     goal: null,
     cloud: { dmg: 12 },
   },
+  // ---------------------------------------------------------------------
+  // BONUS MODE 2 — inspired by the third reel: "so everybody requested a cat."
+  // The cat wants a bite of the plant. It stalks, wiggles its bottom, then
+  // springs. Hold SHIFT (or HOIST) to lift the pot overhead when it rears up
+  // and the swipe only catches air; or sprint away during the wind-up. Ten
+  // swipes and it gives up.
+  // ---------------------------------------------------------------------
+  {
+    name: 'CAT BURGLAR',
+    tip: 'A cat wants a bite of your plant! When it stops and wiggles, hold SHIFT (or HOIST) to lift the pot overhead — or sprint away during the wind-up. Ten swipes and it gives up!',
+    seed: 733,
+    bonus: true,
+    cat: { attacks: 10, dmg: 12, windup: [1.0, 0.55], gap: [1.25, 0.45], speed: 5.6, speedMax: 6.5, pounce: 12, reach: 2.05, first: 1.2, enter: 0.9, recover: 0.85 },
+    start: { x: 0.6, z: 3.6, yaw: Math.PI },
+    catStart: { x: 5.2, z: 1.3 },
+    arena: 0,
+    mesas: [
+      { x: 0, z: 0, r: 6.2, top: 0 },
+      { x: -9.6, z: 1.8, r: 2.2, top: -0.8 },
+      { x: 8.8, z: -2.4, r: 2.0, top: -0.6 },
+      { x: 2.4, z: -10.2, r: 1.8, top: 0.7 },
+      { x: -6.6, z: -8.6, r: 1.7, top: 1.0 },
+      { x: 10.2, z: -8.0, r: 1.6, top: -0.2 },
+    ],
+    shelters: [],
+    goal: null,
+    cloud: { dmg: 12 },
+  },
 ];
-const CAMPAIGN = LEVELS.filter(L => !L.dive).length; // normal mesa levels (the bonus dive level comes after them)
+const CAMPAIGN = LEVELS.filter(L => !L.bonus).length; // normal mesa levels (the two bonus levels come after them)
 const BONUS_INDEX = LEVELS.findIndex(L => L.dive);
-const IS_BONUS = i => !!(LEVELS[i] && LEVELS[i].dive);
+const CAT_INDEX = LEVELS.findIndex(L => L.cat);
+const IS_BONUS = i => !!(LEVELS[i] && LEVELS[i].bonus);
 
 /* ---------------------------------------------------------------------
    Biomes — every 8 campaign levels get their own palette, sky, weather
@@ -1613,6 +1647,119 @@ function buildPlant() {
 }
 
 /* ---------------------------------------------------------------------
+   The cat (bonus mode: CAT BURGLAR). A low-poly tabby with a rig: the body
+   pivots at the hind hips so it can rear up on its back legs and swipe.
+   --------------------------------------------------------------------- */
+const BITE_ORDER = [2, 5, 8, 1, 4, 7, 0, 3, 6, 9]; // which leaf each bite takes
+function buildCat() {
+  const root = new T.Group();
+  root.visible = false;
+  const mat = {
+    fur: new T.MeshStandardMaterial({ color: 0xf0a04a, roughness: 0.86 }),
+    stripe: new T.MeshStandardMaterial({ color: 0xd4762c, roughness: 0.86 }),
+    cream: new T.MeshStandardMaterial({ color: 0xfff0d8, roughness: 0.9 }),
+    pink: new T.MeshStandardMaterial({ color: 0xf29aa0, roughness: 0.8 }),
+    iris: new T.MeshStandardMaterial({ color: 0xd8e36a, roughness: 0.4, emissive: 0x5a6a10, emissiveIntensity: 0.25 }),
+    dark: new T.MeshStandardMaterial({ color: 0x2c1f18, roughness: 0.3 }),
+    white: new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 }),
+    mouth: new T.MeshStandardMaterial({ color: 0x7c2f33, roughness: 0.7 }),
+  };
+  const body = new T.Group();
+  body.position.set(0, 0.58, -0.38); // pivot at the hind hips
+  root.add(body);
+
+  // torso (capsule along +z) with a cream belly and tabby rings over the back
+  const torso = new T.Mesh(new T.CapsuleGeometry(0.25, 0.60, 6, 16), mat.fur);
+  torso.rotation.x = Math.PI / 2; torso.position.set(0, 0, 0.46); body.add(torso);
+  const belly = new T.Mesh(new T.SphereGeometry(0.21, 14, 10), mat.cream);
+  belly.scale.set(0.92, 0.62, 1.42); belly.position.set(0, -0.115, 0.44); body.add(belly);
+  const arc = Math.PI * 0.78;
+  for (const z of [0.14, 0.32, 0.50, 0.68]) {
+    const ring = new T.Mesh(new T.TorusGeometry(0.256, 0.03, 6, 14, arc), mat.stripe);
+    ring.position.set(0, 0.006, z); ring.rotation.z = Math.PI / 2 - arc / 2; body.add(ring);
+  }
+  const chest = new T.Mesh(new T.SphereGeometry(0.19, 14, 10), mat.cream);
+  chest.scale.set(1.0, 1.0, 0.72); chest.position.set(0, -0.075, 0.86); body.add(chest);
+
+  // head
+  const head = new T.Group(); head.position.set(0, 0.20, 0.94); body.add(head);
+  const skull = new T.Mesh(new T.SphereGeometry(0.235, 20, 14), mat.fur);
+  skull.scale.set(1.06, 0.96, 1.0); head.add(skull);
+  for (const sx of [-0.075, 0, 0.075]) {
+    const st = new T.Mesh(new T.BoxGeometry(0.03, 0.02, 0.12), mat.stripe);
+    st.position.set(sx, 0.206, 0.03); st.rotation.x = -0.32; head.add(st);
+  }
+  const muzzle = new T.Mesh(new T.SphereGeometry(0.125, 14, 10), mat.cream);
+  muzzle.scale.set(1.3, 0.82, 0.86); muzzle.position.set(0, -0.062, 0.175); head.add(muzzle);
+  const nose = new T.Mesh(new T.SphereGeometry(0.032, 10, 8), mat.pink);
+  nose.scale.set(1.15, 0.8, 0.8); nose.position.set(0, -0.015, 0.295); head.add(nose);
+  const mouth = new T.Mesh(new T.SphereGeometry(0.062, 10, 8), mat.mouth);
+  mouth.scale.set(1.15, 0.15, 0.6); mouth.position.set(0, -0.118, 0.245); head.add(mouth);
+  const chin = new T.Mesh(new T.SphereGeometry(0.055, 10, 8), mat.cream);
+  chin.scale.set(1.3, 0.7, 0.8); chin.position.set(0, -0.152, 0.205); head.add(chin);
+  // eyes
+  CAT.eyes.length = 0;
+  for (const sx of [-1, 1]) {
+    const eg = new T.Group(); eg.position.set(sx * 0.105, 0.055, 0.185); eg.rotation.y = sx * 0.18; head.add(eg);
+    const iris = new T.Mesh(new T.SphereGeometry(0.055, 12, 10), mat.iris); iris.scale.set(0.82, 1.0, 0.55); eg.add(iris);
+    const pupil = new T.Mesh(new T.SphereGeometry(0.03, 10, 8), mat.dark); pupil.scale.set(0.5, 1.15, 0.45); pupil.position.z = 0.038; eg.add(pupil);
+    const glint = new T.Mesh(new T.SphereGeometry(0.011, 6, 6), mat.white); glint.position.set(sx * -0.014, 0.018, 0.052); eg.add(glint);
+    CAT.eyes.push(eg);
+  }
+  // ears
+  CAT.ears.length = 0;
+  for (const sx of [-1, 1]) {
+    const ear = new T.Group(); ear.position.set(sx * 0.15, 0.19, -0.02); ear.rotation.z = -sx * 0.28; ear.rotation.x = -0.1; head.add(ear);
+    const cone = new T.Mesh(new T.ConeGeometry(0.10, 0.2, 4), mat.fur); cone.position.y = 0.09; cone.rotation.y = Math.PI / 4; ear.add(cone);
+    const inner = new T.Mesh(new T.ConeGeometry(0.062, 0.13, 4), mat.pink); inner.position.set(0, 0.065, 0.03); inner.rotation.y = Math.PI / 4; ear.add(inner);
+    CAT.ears.push(ear);
+  }
+  // whiskers
+  for (const sx of [-1, 1]) for (let w = 0; w < 3; w++) {
+    const wh = new T.Mesh(new T.BoxGeometry(0.22, 0.008, 0.008), mat.white);
+    wh.position.set(sx * 0.205, -0.055 - w * 0.022, 0.2); wh.rotation.z = sx * (-0.1 + w * 0.16); wh.rotation.y = sx * -0.25; head.add(wh);
+  }
+  // legs: one pivot per leg; front legs reach up when the cat rears
+  function makeLeg(sx, z, r, withHaunch) {
+    const g = new T.Group(); g.position.set(sx, -0.02, z); body.add(g);
+    const L = withHaunch ? 0.30 : 0.34;
+    const leg = new T.Mesh(new T.CapsuleGeometry(r, L, 4, 10), mat.fur);
+    leg.position.y = -(0.53 - L / 2 - r); g.add(leg);
+    const paw = new T.Mesh(new T.SphereGeometry(0.088, 12, 10), mat.cream);
+    paw.scale.set(0.95, 0.72, 1.2); paw.position.set(0, -0.495, 0.035); g.add(paw);
+    if (withHaunch) { const h = new T.Mesh(new T.SphereGeometry(0.16, 12, 10), mat.fur); h.scale.set(0.62, 0.9, 1.0); h.position.set(0, 0.05, 0.02); g.add(h); }
+    g.userData.sx = sx;
+    return g;
+  }
+  CAT.fLegs.length = 0; CAT.hLegs.length = 0;
+  CAT.fLegs.push(makeLeg(-0.15, 0.62, 0.07, false), makeLeg(0.15, 0.62, 0.07, false));
+  CAT.hLegs.push(makeLeg(-0.17, 0.0, 0.08, true), makeLeg(0.17, 0.0, 0.08, true));
+
+  // tail: a curly tube attached to the rump, high over the back
+  const tail = new T.Group(); tail.position.set(0, 0.12, -0.06); body.add(tail);
+  const pts = [[0, 0, 0], [0, 0.10, -0.20], [0, 0.34, -0.35], [0, 0.62, -0.38], [0, 0.86, -0.25], [0, 0.98, -0.06]].map(p => new T.Vector3(p[0] * 0.9, p[1] * 0.9, p[2] * 0.9));
+  const curve = new T.CatmullRomCurve3(pts);
+  const tube = new T.Mesh(new T.TubeGeometry(curve, 24, 0.058, 8, false), mat.fur); tail.add(tube);
+  const tip = new T.Mesh(new T.SphereGeometry(0.075, 10, 8), mat.cream); tip.position.copy(pts[pts.length - 1]); tail.add(tip);
+  const tailBand = new T.Mesh(new T.TorusGeometry(0.062, 0.024, 6, 12), mat.stripe); tailBand.position.copy(pts[3]); tailBand.rotation.x = Math.PI / 2 - 0.35; tail.add(tailBand);
+
+  // "!" tell that pops over the cat during its wind-up
+  const cv = document.createElement('canvas'); cv.width = 128; cv.height = 128;
+  const g2 = cv.getContext('2d');
+  g2.font = '900 104px "Fredoka", "Arial Rounded MT Bold", Arial, sans-serif';
+  g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.lineJoin = 'round';
+  g2.lineWidth = 16; g2.strokeStyle = '#3a1c08'; g2.strokeText('!', 64, 68);
+  g2.fillStyle = '#ffd23f'; g2.fillText('!', 64, 68);
+  const mark = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(cv), transparent: true, depthTest: false, depthWrite: false, opacity: 0 }));
+  mark.scale.set(0.58, 0.58, 1); mark.position.set(0, 1.4, 0.04); mark.renderOrder = 30; mark.visible = false;
+  root.add(mark);
+
+  root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  CAT.root = root; CAT.body = body; CAT.head = head; CAT.tail = tail; CAT.mouth = mouth; CAT.chin = chin; CAT.mark = mark; CAT.mats = mat;
+  scene.add(root);
+}
+
+/* ---------------------------------------------------------------------
    Raindrops, splash bits, ripple rings
    --------------------------------------------------------------------- */
 function makeDropGeo() {
@@ -1968,6 +2115,8 @@ const P = {
   plantPos: new T.Vector3(), plantPosInit: false,
   // dive-mode state (bonus level)
   diving: false, diveT: 0, diveDirX: 0, diveDirZ: 1, diveCool: 0, diveBuf: 0, divePose: 0,
+  // cat-mode state (bonus level)
+  hoist: 0, leafBite: 0,
 };
 const keys = {};
 const touch = { moveX: 0, moveY: 0, hide: false, joyId: null };
@@ -2001,6 +2150,36 @@ const D = {
   markerOp: 0, markerScale: 1,
 };
 function isDiveMode() { return !!(G.def && G.def.dive); }
+
+/* ---------------------------------------------------------------------
+   CAT BURGLAR bonus mode state
+   The cat is an autonomous stalking/leaping rig on the arena:
+   idle → enter → stalk ⇄ windup → pounce → recover … → done
+   --------------------------------------------------------------------- */
+const CAT_RIG = {
+  stopDist: 1.72,   // how close the cat gets while stalking
+  pounceDur: 0.34,  // how long the spring lasts (sim seconds)
+  hitK: 0.55,       // fraction of the spring where the paws connect
+  hop: 0.66,        // height of the spring arc
+  backDist: 2.35,   // after a swipe the cat backs off to this distance
+  backSpd: 2.7,
+};
+const C = {
+  active: false,
+  phase: 'idle',    // idle | enter | stalk | windup | pounce | recover | done
+  timer: 0, gap: 0, total: 0, resolved: 0, blocks: 0, hits: 0, bites: 0,
+  finished: false, winT: 0,
+  x: 0, y: 0, z: 0, yaw: 0, yawT: 0, vx: 0, vz: 0, spd: 0, cycle: 0,
+  sx: 0, sz: 0, ex: 0, ez: 0, tx: 0, tz: 0,  // spring start/end/target
+  pounceT: 0, pounceDur: CAT_RIG.pounceDur, contactDone: false, chase: 0,
+  arena: { x: 0, z: 0, r: 6.2, top: 0 },
+};
+const CAT = {
+  root: null, body: null, head: null, tail: null, mouth: null, chin: null,
+  fLegs: [], hLegs: [], ears: [], eyes: [], mark: null, mats: null,
+  rear: 0, crouch: 0, sit: 0, jaw: 0, markOp: 0, blink: 0,
+};
+function isCatMode() { return !!(G.def && G.def.cat); }
 
 /* ---------------------------------------------------------------------
    Camera
@@ -2084,7 +2263,7 @@ function beginBurst() {
 }
 function updateCloud(dt) {
   const def = G.def, cp = def.cloud, t = G.clock, cg = cloud.group;
-  const dm = !!def.dive;
+  const dm = !!def.dive, cm = !!def.cat;
   // drift after the player (or hover over the plant in the bonus dive mode)
   const tx = dm ? D.px + 0.25 * Math.sin(t * 0.55) : P.pos.x + 0.25 * Math.sin(t * 0.55);
   const ty = dm ? D.py + 6.85 : P.pos.y + 6.55;
@@ -2095,7 +2274,7 @@ function updateCloud(dt) {
 
   if (G.state === 'playing') {
     if (dm) updateStorm(dt);
-    else {
+    else if (!cm) {
       cloud.timer -= dt;
       if (cloud.state === 'idle' && cloud.timer <= 0) {
         queueAttack(cp.telegraph, cp.burst);
@@ -2126,7 +2305,7 @@ function updateCloud(dt) {
   let darkT = 0;
   if (cloud.state === 'charge' || cloud.state === 'burst') darkT = 1;
   else if (G.state === 'title') darkT = 0.22;
-  else if (G.state === 'lost') darkT = 0.95;
+  else if (G.state === 'lost' && !cm) darkT = 0.95;
   cloud.dark = damp(cloud.dark, darkT, 6.5, dt);
   cloud.flash = damp(cloud.flash, 0, 11, dt);
   if (cloud.state === 'charge' || cloud.state === 'burst') {
@@ -2146,7 +2325,8 @@ function updateCloud(dt) {
   cg.rotation.y = Math.sin(t * 0.33) * 0.08;
   // rain ambience follows the cloud's mood
   let rainVol = 0.012;
-  if (G.state === 'playing' || G.state === 'intro') rainVol = 0.035 + cloud.dark * 0.085;
+  if (cm) rainVol = 0; // clear skies for the cat fight
+  else if (G.state === 'playing' || G.state === 'intro') rainVol = 0.035 + cloud.dark * 0.085;
   else if (G.state === 'title') rainVol = 0.05;
   else if (G.state === 'lost') rainVol = 0.1;
   Sound.rain(rainVol);
@@ -2228,10 +2408,11 @@ function blockStormDrop(d, p) {
   diveCallout('SAVED!', false);
 }
 let calloutTO = null;
-function diveCallout(text, bad) {
+function diveCallout(text, bad, yuck) {
   const el = $('dive-callout');
   el.textContent = text;
   el.classList.toggle('bad', !!bad);
+  el.classList.toggle('yuck', !!yuck);
   el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
   clearTimeout(calloutTO); calloutTO = setTimeout(() => el.classList.remove('pop'), 900);
 }
@@ -2282,6 +2463,276 @@ function updateStormMarker(dt) {
   D.markerScale = damp(D.markerScale, sc, 14, dt);
   stormRingMat.opacity = D.markerOp;
   stormRing.scale.setScalar(D.markerScale);
+}
+
+/* ---------------------------------------------------------------------
+   CAT BURGLAR logic (bonus level)
+   --------------------------------------------------------------------- */
+function updateCatHud() {
+  const on = C.active && G.def && G.def.cat;
+  $('cat-pill').classList.toggle('hidden', !on);
+  if (!on) return;
+  const cur = C.finished ? C.total : Math.min(C.total, C.resolved + 1);
+  $('cat-swipe').textContent = cur + ' / ' + C.total;
+  $('cat-dodged').textContent = String(C.blocks);
+  $('cat-pill').classList.toggle('good', C.blocks > 0);
+}
+function resetCatState() {
+  const def = G.def;
+  const cm = !!(def && def.cat);
+  C.active = cm;
+  C.phase = 'idle'; C.timer = 0; C.gap = 0; C.total = 0; C.resolved = 0; C.blocks = 0; C.hits = 0; C.bites = 0;
+  C.finished = false; C.winT = 0; C.pounceT = 0; C.pounceDur = CAT_RIG.pounceDur; C.contactDone = false; C.chase = 0;
+  C.x = 0; C.y = 0; C.z = 0; C.yaw = 0; C.yawT = 0; C.vx = 0; C.vz = 0; C.spd = 0; C.cycle = 0;
+  C.sx = 0; C.sz = 0; C.ex = 0; C.ez = 0; C.tx = 0; C.tz = 0;
+  P.hoist = 0; P.leafBite = 0;
+  CAT.rear = 0; CAT.crouch = 0; CAT.sit = 0; CAT.jaw = 0; CAT.markOp = 0; CAT.blink = 0;
+  if (PLANT.leaves) for (const lf of PLANT.leaves) { lf.eaten = 0; lf.pivot.scale.setScalar(1); lf.pivot.visible = true; }
+  if (CAT.root) CAT.root.visible = cm;
+  if (CAT.mark) { CAT.mark.visible = false; CAT.mark.material.opacity = 0; }
+  if (!cm) { updateCatHud(); return; }
+  const am = def.mesas[def.arena || 0];
+  C.arena = { x: am.x, z: am.z, r: am.r, top: am.top };
+  C.total = def.cat.attacks;
+  const cs = def.catStart || { x: am.x - 4.6, z: am.z - 0.6 };
+  C.x = cs.x; C.z = cs.z; C.y = am.top;
+  C.yaw = C.yawT = Math.atan2(def.start.x - cs.x, def.start.z - cs.z);
+  if (CAT.root) {
+    CAT.root.position.set(C.x, C.y, C.z);
+    CAT.root.rotation.y = C.yaw;
+    CAT.body.position.set(0, 0.58, -0.38); CAT.body.rotation.set(0, 0, 0);
+    CAT.head.rotation.set(0, 0, 0); CAT.tail.rotation.set(0, 0, 0);
+    CAT.mouth.scale.set(1.15, 0.15, 0.6); CAT.mouth.position.set(0, -0.118, 0.245); CAT.chin.position.set(0, -0.152, 0.205);
+    for (const l of CAT.fLegs) l.rotation.set(0, 0, 0);
+    for (const l of CAT.hLegs) l.rotation.set(0, 0, 0);
+    for (const eg of CAT.eyes) eg.scale.set(1, 1, 1);
+  }
+  updateCatHud();
+}
+function catSay(kind) {
+  if (kind === 'hit') diveCallout(['CHOMP!', 'BITTEN!', 'MUNCH!'][(C.hits - 1 + 3) % 3], false, true);
+  else if (kind === 'dodged') diveCallout(['TOO SLOW!', 'OUT OF REACH!'][C.blocks % 2], false, false);
+  else diveCallout(['TOO HIGH!', 'SWIPED AIR!', 'NOT TODAY!', 'MISSED!'][C.blocks % 4], false, false);
+}
+function catBite() {
+  const dv = G.def.cat;
+  G.dryness = Math.max(0, G.dryness - dv.dmg);
+  P.hitDip = 1;
+  P.leafBite = Math.min(9, P.leafBite + 1);
+  const pp = P.plantPos;
+  for (let i = 0; i < 14; i++) {
+    spawnBit(pp.x + rand(-0.2, 0.2), pp.y + 0.95 + rand(-0.15, 0.35), pp.z + rand(-0.2, 0.2),
+      rand(-1.9, 1.9) + P.vel.x * 0.3, rand(2.4, 5.2), rand(-1.9, 1.9) + P.vel.z * 0.3,
+      rand(0.55, 0.95), rand(0.05, 0.105), 13, i % 3 === 0 ? M.sparkCream : M.sparkGreen);
+  }
+  flashWhite(0.16);
+  cam.shake = Math.max(cam.shake, 0.3);
+  shakeMeter();
+  Sound.chomp();
+  updateHud(true);
+  if (G.dryness <= 0) loseLevel();
+}
+function catResolve(kind) {
+  // kind: 'hit' | 'blocked' (pot hoisted clean out of reach) | 'dodged' (sprinted out of reach)
+  C.resolved++;
+  if (kind === 'hit') {
+    C.hits++; C.bites++;
+    catBite();
+    catSay('hit');
+  } else {
+    C.blocks++;
+    catSay(kind);
+    Sound.catMiss();
+    if (kind === 'blocked') {
+      const pp = P.plantPos;
+      for (let i = 0; i < 6; i++) {
+        const a = rand(0, TAU);
+        spawnBit(pp.x + Math.cos(a) * 0.3, pp.y + 0.55 + rand(0, 0.3), pp.z + Math.sin(a) * 0.3,
+          Math.cos(a) * rand(0.6, 1.6), rand(1.2, 2.4), Math.sin(a) * rand(0.6, 1.6), rand(0.25, 0.45), rand(0.035, 0.06), 6, M.sparkGold);
+      }
+    }
+    const el = $('cat-dodged'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  }
+  updateCatHud();
+}
+// move the cat toward (tx, tz); returns whether it is actually trotting
+function catStepToward(tx, tz, speed, stopAt, dt) {
+  const dx = tx - C.x, dz = tz - C.z, dist = Math.hypot(dx, dz);
+  if (dist > stopAt + 0.03) {
+    const step = Math.min(speed * dt, dist - stopAt);
+    C.x += dx / dist * step; C.z += dz / dist * step;
+    C.spd = speed; C.yawT = Math.atan2(dx, dz);
+    return true;
+  }
+  C.spd = damp(C.spd, 0, 12, dt);
+  C.yawT = Math.atan2(dx, dz);
+  return false;
+}
+function updateCat(dt) {
+  if (!C.active || !CAT.root) return;
+  const def = G.def, dv = def.cat, t = G.clock;
+  const playing = G.state === 'playing';
+  const arena = C.arena;
+  const k = clamp(C.resolved / Math.max(1, C.total - 1), 0, 1);
+  const dxP = P.pos.x - C.x, dzP = P.pos.z - C.z, distP = Math.hypot(dxP, dzP);
+  let rearT = 0, crouchT = 0, sitT = 0, jawT = 0, moving = false;
+
+  if (playing && C.phase === 'idle') { C.phase = 'enter'; C.timer = dv.enter; Sound.meow(); }
+
+  if (playing) {
+    if (C.phase === 'enter') {
+      C.timer -= dt;
+      moving = catStepToward(P.pos.x, P.pos.z, dv.speed, CAT_RIG.stopDist, dt);
+      if (C.timer <= 0 || distP <= dv.reach + 0.15) { C.phase = 'stalk'; C.gap = 0.18; }
+    } else if (C.phase === 'stalk') {
+      C.gap -= dt;
+      // a long chase winds the cat up so a kiter cannot stall the round forever
+      if (distP <= dv.reach + 0.22) C.chase = Math.max(0, C.chase - dt * 2);
+      else C.chase += dt;
+      const spd = Math.min(dv.speedMax + 0.9, lerp(dv.speed, dv.speedMax, k) + Math.min(2.2, C.chase * 0.6));
+      moving = catStepToward(P.pos.x, P.pos.z, spd, CAT_RIG.stopDist, dt);
+      if (C.gap <= 0 && distP <= dv.reach + 0.22) {
+        C.phase = 'windup'; C.timer = lerp(dv.windup[0], dv.windup[1], k);
+        Sound.hiss();
+      }
+    } else if (C.phase === 'windup') {
+      C.timer -= dt; crouchT = 1;
+      C.yawT = Math.atan2(dxP, dzP);
+      if (C.timer <= 0) {
+        C.phase = 'pounce'; C.pounceT = 0; C.contactDone = false; C.chase = 0;
+        C.sx = C.x; C.sz = C.z; C.tx = P.pos.x; C.tz = P.pos.z;
+        const ddx = C.tx - C.sx, ddz = C.tz - C.sz, dd = Math.hypot(ddx, ddz) || 1;
+        const travel = Math.max(0.15, dd - Math.min(0.95, dd * 0.45));
+        C.ex = C.sx + ddx / dd * travel; C.ez = C.sz + ddz / dd * travel;
+        C.pounceDur = CAT_RIG.pounceDur;
+        C.yawT = Math.atan2(ddx, ddz);
+        Sound.pounce();
+      }
+    } else if (C.phase === 'pounce') {
+      const dur = C.pounceDur || CAT_RIG.pounceDur;
+      C.pounceT += dt;
+      const kk = clamp(C.pounceT / dur, 0, 1);
+      const e = 1 - (1 - kk) * (1 - kk);
+      C.x = lerp(C.sx, C.ex, e); C.z = lerp(C.sz, C.ez, e);
+      C.y = arena.top + Math.sin(Math.PI * kk) * CAT_RIG.hop;
+      C.spd = dv.pounce * (0.6 + 0.4 * (1 - kk));
+      rearT = 0.5 + 0.5 * Math.sin(Math.PI * kk);
+      jawT = (kk > 0.45 && kk < 0.85) ? 1 : 0;
+      if (!C.contactDone && kk >= CAT_RIG.hitK) {
+        C.contactDone = true;
+        const d2 = Math.hypot(C.x - P.pos.x, C.z - P.pos.z);
+        if (P.hoist > 0.55) catResolve('blocked');
+        else if (d2 <= dv.reach) catResolve('hit');
+        else catResolve('dodged');
+      }
+      if (C.pounceT >= dur) {
+        C.phase = 'recover'; C.y = arena.top;
+        C.timer = dv.recover * lerp(1.12, 0.72, k);
+      }
+    } else if (C.phase === 'recover') {
+      C.timer -= dt; sitT = 0.35;
+      // hop back a little to give the plant some air
+      if (distP < CAT_RIG.backDist) {
+        const ax = -dxP / (distP || 1), az = -dzP / (distP || 1);
+        C.x += ax * CAT_RIG.backSpd * dt; C.z += az * CAT_RIG.backSpd * dt;
+        C.spd = CAT_RIG.backSpd; C.yawT = Math.atan2(dxP, dzP);
+      } else { C.spd = damp(C.spd, 0, 12, dt); C.yawT = Math.atan2(dxP, dzP); }
+      if (C.timer <= 0) {
+        if (C.resolved >= C.total) { C.phase = 'done'; C.finished = true; C.winT = 1.15; }
+        else { C.phase = 'stalk'; C.gap = lerp(dv.gap[0], dv.gap[1], k); }
+      }
+    } else if (C.phase === 'done') {
+      sitT = 1; C.spd = damp(C.spd, 0, 12, dt); C.yawT = Math.atan2(dxP, dzP);
+    }
+  } else {
+    // intro / won / lost: idle poses (the cat waits for the round to start)
+    C.yawT = Math.atan2(dxP, dzP); C.spd = damp(C.spd, 0, 12, dt);
+    if (G.state === 'lost') { jawT = 1; sitT = 0.25; rearT = 0.12; }
+    else sitT = 1;
+  }
+
+  // keep the cat on the arena
+  { const ox = C.x - arena.x, oz = C.z - arena.z, od = Math.hypot(ox, oz), lim = arena.r - 0.6;
+    if (od > lim) { C.x = arena.x + ox / od * lim; C.z = arena.z + oz / od * lim; } }
+  if (C.phase !== 'pounce') C.y = damp(C.y, arena.top, 16, dt);
+  C.yaw = dampAngle(C.yaw, C.yawT, 10, dt);
+
+  // poses
+  CAT.rear = damp(CAT.rear, rearT, C.phase === 'pounce' ? 14 : 7, dt);
+  CAT.crouch = damp(CAT.crouch, crouchT, 14, dt);
+  CAT.sit = damp(CAT.sit, sitT, 6, dt);
+  CAT.jaw = damp(CAT.jaw, jawT, 22, dt);
+  CAT.markOp = damp(CAT.markOp, (playing && C.phase === 'windup') ? 1 : 0, 18, dt);
+  const spN = clamp(C.spd / 6.2, 0, 1);
+  if (moving) C.cycle += dt * (4.0 + spN * 9.5);
+  else C.cycle = damp(C.cycle, Math.round(C.cycle / Math.PI) * Math.PI, 10, dt);
+  poseCat(dt, t, spN);
+}
+function poseCat(dt, t, spN) {
+  const rear = CAT.rear, crouch = CAT.crouch, sit = CAT.sit, windup = C.phase === 'windup', p = C.phase;
+  // body: rear up on the hind legs; crouch + butt-wiggle in the wind-up
+  CAT.body.rotation.x = -rear * 1.18 + crouch * 0.12 - sit * 0.08;
+  CAT.body.rotation.z = Math.sin(t * (windup ? 21 : 3.1)) * (windup ? 0.055 : 0.02) * (0.5 + 0.5 * spN)
+    + Math.sin(C.cycle) * 0.035 * spN * (1 - rear);
+  CAT.body.position.y = 0.58 - crouch * 0.11 - sit * 0.09 + Math.sin(C.cycle * 2) * 0.025 * spN * (1 - crouch);
+  CAT.body.position.z = -0.38 + crouch * 0.06 - sit * 0.02 + (windup ? Math.sin(t * 23) * 0.022 : 0);
+  // head
+  CAT.head.rotation.x = rear * 0.52 - crouch * 0.30 + sit * 0.08 + (p === 'pounce' ? -0.10 : 0);
+  CAT.head.rotation.z = -CAT.body.rotation.z * 0.6 + Math.sin(t * 1.3) * 0.02;
+  CAT.head.rotation.y = windup ? Math.sin(t * 15) * 0.045 : Math.sin(t * 0.9) * 0.07 * (1 - sit);
+  // ears flatten when annoyed / pouncing
+  const pin = clamp(crouch * 0.9 + (p === 'pounce' ? 0.6 : 0) + (p === 'recover' ? 0.3 : 0), 0, 1);
+  for (let i = 0; i < CAT.ears.length; i++) {
+    const sx = i === 0 ? -1 : 1, ear = CAT.ears[i];
+    ear.rotation.z = damp(ear.rotation.z, -sx * (0.28 + 0.5 * pin), 14, dt);
+    ear.rotation.x = damp(ear.rotation.x, -0.1 - 0.32 * pin, 14, dt);
+  }
+  // blink
+  CAT.blink -= dt; if (CAT.blink < -3.4) CAT.blink = 0.14;
+  const lid = CAT.blink > 0 ? 0.1 : 1;
+  for (const eg of CAT.eyes) eg.scale.y = damp(eg.scale.y, lid, 30, dt);
+  // jaw
+  CAT.mouth.scale.set(1.15, 0.15 + 0.95 * CAT.jaw, 0.6);
+  CAT.mouth.position.y = -0.118 - 0.02 * CAT.jaw;
+  CAT.chin.position.y = -0.152 - 0.055 * CAT.jaw;
+  // legs
+  const sw = Math.sin(C.cycle);
+  const air = p === 'pounce' ? 1 : 0;
+  for (let i = 0; i < CAT.fLegs.length; i++) {
+    const leg = CAT.fLegs[i], sx = i === 0 ? -1 : 1;
+    let rx = (sx < 0 ? 1 : -1) * sw * 0.62 * spN * (1 - crouch * 0.6);
+    // rearing: reach up and bat at the raised pot, paws alternating
+    const swipe = 0.5 + 0.5 * Math.sin(t * (windup ? 15 : 10) + (sx < 0 ? 0 : 1.6));
+    const reachK = clamp(rear * 1.15 + air * 0.25, 0, 1);
+    rx = lerp(rx, -(0.62 + 0.62 * swipe), reachK);
+    if (sit > 0.02) rx = lerp(rx, 0.06, sit * (1 - reachK));
+    leg.rotation.x = damp(leg.rotation.x, rx, 18, dt);
+    leg.rotation.z = damp(leg.rotation.z, sx * (0.045 + reachK * (0.10 + 0.18 * swipe)) + Math.sin(t * 1.7 + i) * 0.01 * (0.3 + spN), 12, dt);
+  }
+  for (let i = 0; i < CAT.hLegs.length; i++) {
+    const leg = CAT.hLegs[i], sx = i === 0 ? -1 : 1;
+    let rx = (sx < 0 ? -1 : 1) * sw * 0.64 * spN * (1 - crouch * 0.7);
+    rx += rear * 1.18 + air * 0.30; // stay planted while the body rears up
+    if (sit > 0.02) rx += sit * 0.28; // fold under the body when sitting
+    leg.rotation.x = damp(leg.rotation.x, rx, 18, dt);
+    leg.rotation.z = damp(leg.rotation.z, sx * (0.05 + sit * 0.10), 12, dt);
+  }
+  // tail: lazy sway when calm, lashing flat-out during a wind-up
+  CAT.tail.rotation.x = rear * 1.08 + sit * 0.3 - 0.04 + crouch * 0.25;
+  CAT.tail.rotation.y = Math.sin(t * (windup ? 15 : 2.4)) * (windup ? 0.62 : 0.36) * (1 - 0.35 * rear)
+    + (p === 'done' ? Math.sin(t * 1.3) * 0.2 : 0);
+  CAT.tail.rotation.z = Math.sin(t * 1.7) * 0.08 * (1 - rear);
+  // "!" tell above the head
+  if (CAT.mark) {
+    CAT.mark.visible = CAT.markOp > 0.02;
+    CAT.mark.material.opacity = CAT.markOp;
+    const ms = 0.56 + 0.08 * Math.sin(t * 17);
+    CAT.mark.scale.set(ms, ms, 1);
+    CAT.mark.position.y = 1.36 + rear * 0.55 + Math.sin(t * 15) * 0.03;
+  }
+  // root transform
+  CAT.root.position.set(C.x, C.y, C.z);
+  CAT.root.rotation.y = C.yaw;
 }
 
 /* ---------------------------------------------------------------------
@@ -2577,8 +3028,45 @@ function updateDivePlayer(dt) {
   }
 }
 
+/* ---------------------------------------------------------------------
+   CAT BURGLAR bonus: arena movement + hoisting the pot overhead
+   --------------------------------------------------------------------- */
+function updateCatPlayer(dt) {
+  const playing = G.state === 'playing';
+  const inp = playing ? getInputDir() : { x: 0, z: 0, mag: 0 };
+  const arena = C.arena;
+  P.sheltered = false; P.coyote = 0; P.guard = 0;
+  // hold SHIFT / SPACE / the big touch button to lift the pot overhead
+  const holdHoist = playing && !!(keys['shift'] || keys[' '] || touch.hide);
+  P.hoist = damp(P.hoist, holdHoist ? 1 : 0, 16, dt);
+  if (!holdHoist && P.hoist < 0.01) P.hoist = 0;
+
+  const maxSpd = 6.35 * lerp(1, 0.55, P.hoist);
+  const tvx = inp.x * maxSpd, tvz = inp.z * maxSpd;
+  const acc = (inp.mag > 0.01 ? (P.grounded ? 54 : 30) : (P.grounded ? 48 : 5)) * lerp(1, 0.9, P.hoist);
+  const dvx = tvx - P.vel.x, dvz = tvz - P.vel.z, dl = Math.hypot(dvx, dvz);
+  if (dl > 1e-5) { const st = Math.min(dl, acc * dt); P.vel.x += dvx / dl * st; P.vel.z += dvz / dl * st; }
+
+  let nx = P.pos.x + P.vel.x * dt, nz = P.pos.z + P.vel.z * dt;
+  const lim = arena.r - 0.34;
+  { const ox = nx - arena.x, oz = nz - arena.z, od = Math.hypot(ox, oz);
+    if (od > lim) { nx = arena.x + ox / od * lim; nz = arena.z + oz / od * lim; P.vel.x *= 0.25; P.vel.z *= 0.25; } }
+  P.pos.x = nx; P.pos.z = nz; P.pos.y = arena.top; P.grounded = true;
+  P.speed = Math.hypot(P.vel.x, P.vel.z);
+  if (inp.mag > 0.05 && P.speed > 0.4) P.targetYaw = Math.atan2(P.vel.x, P.vel.z);
+  P.yaw = dampAngle(P.yaw, P.targetYaw, 11, dt);
+  if (P.speed > 0.35) {
+    P.phase += P.speed * dt * 2.25;
+    const idx = Math.floor(P.phase / Math.PI);
+    if (idx !== P.stepIdx) { P.stepIdx = idx; Sound.step(); }
+  } else {
+    P.phase = damp(P.phase, Math.round(P.phase / Math.PI) * Math.PI, 8, dt);
+  }
+}
+
 function updatePlayer(dt) {
   if (isDiveMode()) { updateDivePlayer(dt); return; }
+  if (isCatMode()) { updateCatPlayer(dt); return; }
   const playing = G.state === 'playing';
   const inp = playing ? getInputDir() : { x: 0, z: 0, mag: 0 };
   const guardHeld = playing && !!(keys['shift'] || touch.hide);
@@ -2725,7 +3213,8 @@ function solveArmIK(arm, target, pole, L1, L2) {
 
 function updateCharacter(dt) {
   const ch = CH, t = G.clock, st = G.state;
-  const wetT = 1 - G.dryness / 100;
+  const catM = isCatMode();
+  const wetT = catM ? 0 : 1 - G.dryness / 100;
   P.wet = damp(P.wet, wetT, 7, dt);
   P.landSquash = damp(P.landSquash, 0, 10, dt);
   P.hitDip = damp(P.hitDip, 0, 4.2, dt);
@@ -2734,6 +3223,7 @@ function updateCharacter(dt) {
   ch.root.rotation.y = P.yaw;
 
   const dm = isDiveMode();
+  const hoist = catM ? clamp(P.hoist, 0, 1) : 0; // CAT BURGLAR: pot held straight overhead
   P.divePose = damp(P.divePose, P.diving ? 1 : 0, P.diving ? 26 : 11, dt);
   const dp = smooth(0, 1, P.divePose);
   // the whole body pitches forward into a horizontal superman dive, lifted off the ground
@@ -2745,13 +3235,13 @@ function updateCharacter(dt) {
   const mood = st === 'won' ? 1 : (st === 'lost' ? -1 : 0);
 
   // ---- torso, hips, head ----
-  let hunch = dm ? 0 : guard * 0.62;
+  let hunch = (dm || catM) ? 0 : guard * 0.62;
   if (st === 'lost') hunch = 0.34;
   const bob = (P.grounded ? Math.abs(Math.sin(P.phase)) * 0.05 * spN : 0) + Math.sin(t * 2.0) * 0.008;
-  ch.hips.position.y = 0.98 - 0.085 * hunch - 0.075 * P.landSquash + bob;
-  ch.torso.rotation.x = lerp(hunch + spN * 0.09 + 0.16 * P.landSquash + (mood === 1 ? -0.07 : 0), -0.16, dp);
-  ch.torso.rotation.z = (Math.sin(P.phase) * 0.035 * spN + Math.sin(t * 1.3) * 0.012 + (mood === 1 ? Math.sin(t * 7) * 0.05 : 0)) * (1 - dp);
-  ch.head.rotation.x = lerp(-hunch * 0.55 - spN * 0.06 + (mood === -1 ? 0.38 : 0) + Math.sin(t * 1.7) * 0.02 + (mood === 1 ? -0.18 : 0), -0.92, dp);
+  ch.hips.position.y = 0.98 - 0.085 * hunch - 0.075 * P.landSquash + bob - hoist * 0.02 - (catM ? 0.11 * (1 - hoist) : 0);
+  ch.torso.rotation.x = lerp(hunch + spN * 0.09 + 0.16 * P.landSquash + (mood === 1 ? -0.07 : 0), -0.16, dp) - hoist * 0.22;
+  ch.torso.rotation.z = (Math.sin(P.phase) * 0.035 * spN + Math.sin(t * 1.3) * 0.012 + (mood === 1 ? Math.sin(t * 7) * 0.05 : 0)) * (1 - dp) + Math.sin(t * 2.2) * 0.02 * hoist;
+  ch.head.rotation.x = lerp(-hunch * 0.55 - spN * 0.06 + (mood === -1 ? 0.38 : 0) + Math.sin(t * 1.7) * 0.02 + (mood === 1 ? -0.18 : 0), -0.92, dp) - hoist * 0.30;
   ch.head.rotation.z = -ch.torso.rotation.z * 0.7;
 
   // ---- legs ----
@@ -2825,6 +3315,12 @@ function updateCharacter(dt) {
     let ax, ay, az;
     if (P.grounded) { ax = -0.78 + Math.sin(t * 1.3) * 0.014; ay = 1.21 + Math.sin(t * 1.9) * 0.022 + bob * 0.55; az = 0.1; }
     else { ax = -0.76; ay = 1.31; az = 0.04; }
+    if (hoist > 0.001) {
+      // arm straight up, pot overhead
+      ax = lerp(ax, -0.20 + Math.sin(t * 1.5) * 0.018, hoist);
+      ay = lerp(ay, 1.36 + Math.sin(t * 2.6) * 0.016, hoist);
+      az = lerp(az, 0.14, hoist);
+    }
     _tgt.set(ax, ay, az);
     if (guard > 0.001) _tgt.lerp(guardTargetLocal, guard);
   }
@@ -2852,8 +3348,8 @@ function updateCharacter(dt) {
     const lvx = P.vel.x * cyw - P.vel.z * syw; // right (+ is character's left)
     const lvz = P.vel.x * syw + P.vel.z * cyw; // forward
     pl.rotation.y = P.yaw;
-    pl.rotation.x = clamp(-lvz * 0.016, -0.12, 0.12) + Math.sin(t * 1.6) * 0.022 - P.hitDip * 0.35 + (st === 'lost' ? 0.25 : 0);
-    pl.rotation.z = clamp(lvx * 0.016, -0.12, 0.12) + Math.sin(t * 1.25 + 1) * 0.02;
+    pl.rotation.x = clamp(-lvz * 0.016, -0.12, 0.12) * (1 - hoist * 0.7) + Math.sin(t * 1.6) * 0.022 - P.hitDip * 0.35 + (st === 'lost' ? 0.25 : 0);
+    pl.rotation.z = clamp(lvx * 0.016, -0.12, 0.12) * (1 - hoist * 0.7) + Math.sin(t * 1.25 + 1) * 0.02 + hoist * Math.sin(t * 2.3) * 0.035;
   }
   P.plantPos.copy(pl.position);
 
@@ -2864,11 +3360,15 @@ function updateCharacter(dt) {
   PLANT.potMat.color.copy(POT_DRY).lerp(POT_WET, wet);
   PLANT.rimMat.color.copy(RIM_DRY).lerp(RIM_WET, wet);
   PLANT.soilMat.color.copy(SOIL_DRY).lerp(SOIL_WET, wet);
-  for (const lf of PLANT.leaves) {
-    const droop = 1 + wet * 0.55 + P.hitDip * 0.3 + (st === 'lost' ? 0.35 : 0);
+  for (let i = 0; i < PLANT.leaves.length; i++) {
+    const lf = PLANT.leaves[i];
+    // CAT BURGLAR: every bite takes one leaf (in a fixed order) with a quick shrink
+    const bitten = catM && P.leafBite > BITE_ORDER.indexOf(i);
+    lf.eaten = damp(lf.eaten || 0, bitten ? 1 : 0, 16, dt);
+    const droop = 1 + wet * 0.55 + P.hitDip * 0.3 + (st === 'lost' ? 0.35 : 0) + lf.eaten * 0.25;
     lf.mesh.rotation.x = lf.tilt * droop + Math.sin(t * 2.1 + lf.seed) * 0.022 + (mood === 1 ? -0.08 : 0);
     lf.pivot.rotation.z = Math.sin(t * 1.5 + lf.seed * 2.1) * 0.03;
-    lf.pivot.scale.setScalar(1 - wet * 0.05 - (st === 'lost' ? 0.1 : 0) + (mood === 1 ? 0.05 : 0));
+    lf.pivot.scale.setScalar(Math.max(0.001, (1 - lf.eaten) * (1 - wet * 0.05 - (st === 'lost' ? 0.1 : 0) + (mood === 1 ? 0.05 : 0))));
   }
 }
 
@@ -2982,11 +3482,16 @@ function refreshPicker() {
     if (unlocked) b.addEventListener('click', () => { Sound.init(); Sound.resume(); Sound.click(); beginPlay(i); });
     wrap.appendChild(b);
   });
-  // bonus mode card (always open, never locked)
+  // bonus mode cards (always open, never locked)
   const bs = $('bonus-stars');
   if (bs && BONUS_INDEX >= 0) {
     const st = G.best.stars[BONUS_INDEX] || 0;
     bs.innerHTML = [0, 1, 2].map(k => '<span class="' + (k < st ? '' : 'off') + '">★</span>').join('');
+  }
+  const cs = $('cat-stars');
+  if (cs && CAT_INDEX >= 0) {
+    const st = G.best.stars[CAT_INDEX] || 0;
+    cs.innerHTML = [0, 1, 2].map(k => '<span class="' + (k < st ? '' : 'off') + '">★</span>').join('');
   }
 }
 
@@ -3020,6 +3525,7 @@ function loadLevel(index, mode) {
 
   resetFxPools();
   resetDiveState();
+  resetCatState();
   // player
   P.pos.set(def.start.x, platformAt(def.start.x, def.start.z) ? platformAt(def.start.x, def.start.z).top : 0, def.start.z);
   P.vel.set(0, 0, 0); P.vy = 0; P.grounded = true; P.coyote = 0; P.jumpBuf = 0; P.airTime = 0;
@@ -3027,6 +3533,7 @@ function loadLevel(index, mode) {
   P.guard = 0; P.hitDip = 0; P.wet = 0; P.onGoal = 0; P.speed = 0; P.phase = 0; P.landSquash = 0; P.stepIdx = 0;
   P.sheltered = false; P.plantPosInit = false;
   P.diving = false; P.diveT = 0; P.diveCool = 0; P.diveBuf = 0; P.divePose = 0; P.diveDirX = 0; P.diveDirZ = 1;
+  P.hoist = 0; P.leafBite = 0;
   P.lastSafe.set(def.start.x, P.pos.y, def.start.z);
   FA.x = -0.2; FA.z = 0.84; FA.e = -0.42;
   CH.legL.hip.rotation.set(0, 0, 0.045); CH.legR.hip.rotation.set(0, 0, -0.045);
@@ -3037,18 +3544,21 @@ function loadLevel(index, mode) {
   // camera + cloud
   cam.yaw = 0; cam.snap = true; cam.shake = 0;
   cloudReset(mode === 'title');
+  cloud.group.visible = !def.cat; // clear skies for the cat fight
   updateCharacter(0.016);
   P.plantPosInit = true;
   updateCamera(0.016);
   updateHud(true);
-  const dmL = IS_BONUS(index);
+  const dmL = IS_BONUS(index), catL = isCatMode();
   $('hud-num').textContent = dmL ? '★' : (index + 1);
   $('hud-name').textContent = def.name;
   $('hud-time').textContent = '0:00.0';
+  $('meter-label').textContent = catL ? 'PLANT HEALTH' : 'PLANT DRYNESS';
   $('touch').classList.toggle('dive', dmL);
-  $('touch-jump').textContent = dmL ? 'DIVE' : 'JUMP';
-  $('touch-hide').textContent = dmL ? 'DIVE' : 'HUNCH';
+  $('touch-jump').textContent = catL ? 'HOIST' : (dmL ? 'DIVE' : 'JUMP');
+  $('touch-hide').textContent = catL ? 'HOIST' : (dmL ? 'DIVE' : 'HUNCH');
   updateDiveHud();
+  updateCatHud();
 }
 function beginPlay(index) {
   Sound.init(); Sound.resume();
@@ -3086,6 +3596,7 @@ function winLevel() {
   Sound.win();
   if (G.goal) burstSparkle(G.goal.x, G.goal.baseY + 1.6, G.goal.z, 34);
   else if (D.active) burstSparkle(D.px, D.py + 1.5, D.pz, 34);
+  else if (C.active) burstSparkle(P.plantPos.x, P.plantPos.y + 1.1, P.plantPos.z, 34);
   flashWhite(0.3);
   cam.shake = 0.18;
   updateTouch();
@@ -3093,8 +3604,15 @@ function winLevel() {
 function loseLevel() {
   if (G.state !== 'playing') return;
   G.state = 'lost'; G.endT = 0; G.endShown = false;
+  const cm = isCatMode();
+  $('lose-kicker').textContent = cm ? 'CHOMP' : 'SPLASH';
+  $('lose-title').textContent = cm ? 'EATEN!' : 'SOAKED!';
+  $('lose-title').className = cm ? 'eaten' : 'blue';
+  $('lose-note').textContent = cm ? 'The cat got the plant. Shake it off — there is still a stalk left in the pot.' : 'That cloud had it out for you. Shake it off — the plant believes in you.';
+  $('lose-art-rain').classList.toggle('hidden', cm);
+  $('lose-art-cat').classList.toggle('hidden', !cm);
   Sound.lose();
-  flashBlue(0.75);
+  if (cm) flashWhite(0.22); else flashBlue(0.75);
   cam.shake = 0.42;
   updateTouch();
 }
@@ -3104,10 +3622,17 @@ function showWinOverlay() {
   const s = G.winStars;
   const best = G.best.stars[G.levelIndex] || 0;
   if (bonus) {
+    const catB = !!(G.def && G.def.cat);
     $('win-kicker').textContent = 'BONUS MODE COMPLETE';
-    $('win-title').textContent = 'GUARD OF THE YEAR!';
-    $('win-stats').textContent = 'Drops blocked ' + D.blocks + ' / ' + D.total + '  ·  Dryness left ' + Math.round(G.dryness) + '%  ·  Best ' + '★'.repeat(best) + '☆'.repeat(3 - best);
-    $('win-note').textContent = s === 3 ? 'Not a drop touched a leaf. The cloud is filing a complaint.' : (s === 2 ? 'A few splashes got through, but the plant lives to photosynthesize another day.' : 'Soggy, soaked, and still standing. The plant wants a rematch.');
+    if (catB) {
+      $('win-title').textContent = 'PLANT UNEATEN!';
+      $('win-stats').textContent = 'Swipes dodged ' + C.blocks + ' / ' + C.total + '  ·  Health left ' + Math.round(G.dryness) + '%  ·  Best ' + '★'.repeat(best) + '☆'.repeat(3 - best);
+      $('win-note').textContent = s === 3 ? 'Not a single leaf got chomped. The cat is filing a complaint.' : (s === 2 ? 'A few leaves went missing, but the plant lives to photosynthesize another day.' : 'Half-eaten and still standing. The plant wants a rematch.');
+    } else {
+      $('win-title').textContent = 'GUARD OF THE YEAR!';
+      $('win-stats').textContent = 'Drops blocked ' + D.blocks + ' / ' + D.total + '  ·  Dryness left ' + Math.round(G.dryness) + '%  ·  Best ' + '★'.repeat(best) + '☆'.repeat(3 - best);
+      $('win-note').textContent = s === 3 ? 'Not a drop touched a leaf. The cloud is filing a complaint.' : (s === 2 ? 'A few splashes got through, but the plant lives to photosynthesize another day.' : 'Soggy, soaked, and still standing. The plant wants a rematch.');
+    }
     $('btn-next').textContent = 'BACK TO MENU';
     $('btn-win-menu').style.display = 'none';
   } else {
@@ -3126,6 +3651,7 @@ function togglePause() {
     G.prevState = G.state; G.state = 'paused';
     for (const k in keys) keys[k] = false;
     touch.moveX = 0; touch.moveY = 0; touch.hide = false;
+    $('pause-note').textContent = isCatMode() ? 'The cat will wait. Probably.' : 'The cloud will wait. Probably.';
     showOverlay('overlay-pause');
     Sound.rain(0.0);
   } else if (G.state === 'paused') {
@@ -3191,7 +3717,14 @@ function step(dt) {
   }
   const sdt = dt * (dm ? lerp(1, G.def.dive.slow, D.slow) : 1);
 
+  // ---- cat burglar (bonus cat mode): after the last swipe the cat gives up ----
+  if (C.active && !dm && G.state === 'playing' && C.finished) {
+    C.winT -= dt;
+    if (C.winT <= 0) winLevel();
+  }
+
   updatePlayer(sdt);
+  updateCat(sdt);
   updateCharacter(sdt);
   updateCloud(sdt);
   updateDrops(sdt);
@@ -3230,7 +3763,7 @@ function onKeyDown(e) {
   if (e.repeat) return;
   keys[k] = true;
   if (k === ' ' || k === 'spacebar') {
-    if (G.state === 'playing') { if (isDiveMode()) P.diveBuf = 0.16; else P.jumpBuf = 0.15; }
+    if (G.state === 'playing') { if (isDiveMode()) P.diveBuf = 0.16; else if (!isCatMode()) P.jumpBuf = 0.15; }
   }
   if (k === 'shift' && G.state === 'playing' && isDiveMode()) P.diveBuf = 0.16;
   if (k === 'r') {
@@ -3304,8 +3837,8 @@ const endJoy = e => {
 zone.addEventListener('pointerup', endJoy);
 zone.addEventListener('pointercancel', endJoy);
 const tjump = $('touch-jump'), thide = $('touch-hide');
-tjump.addEventListener('pointerdown', e => { e.preventDefault(); Sound.init(); Sound.resume(); if (G.state === 'playing') { if (isDiveMode()) P.diveBuf = 0.16; else P.jumpBuf = 0.15; } tjump.classList.add('on'); });
-['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => tjump.addEventListener(ev, () => tjump.classList.remove('on')));
+tjump.addEventListener('pointerdown', e => { e.preventDefault(); Sound.init(); Sound.resume(); if (G.state === 'playing') { if (isDiveMode()) P.diveBuf = 0.16; else if (isCatMode()) touch.hide = true; else P.jumpBuf = 0.15; } tjump.classList.add('on'); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => tjump.addEventListener(ev, () => { tjump.classList.remove('on'); if (isCatMode()) touch.hide = false; }));
 thide.addEventListener('pointerdown', e => { e.preventDefault(); Sound.init(); Sound.resume(); if (isDiveMode()) { if (G.state === 'playing') P.diveBuf = 0.16; } else touch.hide = true; thide.classList.add('on'); });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => thide.addEventListener(ev, () => { touch.hide = false; thide.classList.remove('on'); }));
 
@@ -3316,6 +3849,7 @@ function bind(id, fn) {
 }
 bind('btn-start', () => { Sound.click(); beginPlay(0); });
 bind('btn-bonus', () => { Sound.click(); beginPlay(BONUS_INDEX); });
+bind('btn-cat', () => { Sound.click(); beginPlay(CAT_INDEX); });
 bind('btn-next', () => { Sound.click(); if (IS_BONUS(G.levelIndex) || G.levelIndex >= CAMPAIGN - 1) showTitle(); else beginPlay(G.levelIndex + 1); });
 bind('btn-win-replay', () => { Sound.click(); beginPlay(G.levelIndex); });
 bind('btn-win-menu', () => { Sound.click(); showTitle(); });
@@ -3363,6 +3897,7 @@ function boot() {
   resize();
   buildCharacter();
   buildPlant();
+  buildCat();
   cloud.group = buildCloud().group;
   cloud.mat = cloud.group.children[0].material;
   loadProgress();
@@ -3374,5 +3909,5 @@ function boot() {
 boot();
 
 // tiny debug handle (handy for tinkering in the console)
-window.__KID = { build: 'v17', G, P, cam, cloud, LEVELS, BIOMES, BIOME_ORDER, beginPlay, showTitle, winLevel, loseLevel, spawnRainDrop, step, applyBiome, refreshPicker, loadProgress, saveProgress, cfg: { CAM_DIST, CAM_HEIGHT, LOOK_Y, SHELTER_H }, scene, camera, keys, touch, D, DIVE, IS_BONUS, BONUS_INDEX, CAMPAIGN, startDive, spawnStormDrop, resolveStormDrop, resetDiveState };
+window.__KID = { build: 'v18', G, P, cam, cloud, LEVELS, BIOMES, BIOME_ORDER, beginPlay, showTitle, winLevel, loseLevel, spawnRainDrop, step, applyBiome, refreshPicker, loadProgress, saveProgress, cfg: { CAM_DIST, CAM_HEIGHT, LOOK_Y, SHELTER_H }, scene, camera, keys, touch, D, DIVE, IS_BONUS, BONUS_INDEX, CAT_INDEX, CAMPAIGN, startDive, spawnStormDrop, resolveStormDrop, resetDiveState, C, CAT, CAT_RIG, buildCat, resetCatState, updateCat, catResolve, catBite, isCatMode, updateCatHud };
 })();
