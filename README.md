@@ -10,7 +10,7 @@ three.js, the font, the music-free synthesised sound effects and every model are
 
 ## How to play
 
-Carry the potted plant across the mesa tops to the golden sun pad before the cloud soaks it.
+Carry the potted plant across the mesa tops to the golden sun pad before the cloud soaks it — 40 levels across five biomes.
 
 | Input | Action |
 | --- | --- |
@@ -25,7 +25,18 @@ Carry the potted plant across the mesa tops to the golden sun pad before the clo
 - Rain only hurts when a drop actually lands on the plant. Standing under a striped canopy or on the other side of a post keeps the plant dry.
 - Falling off a mesa drops you back on the last mesa you landed on and costs 11% dryness.
 - Finish with 75%+ dryness for 3 stars, 50%+ for 2, anything above 0 for 1. Stars and unlocked levels are saved in `localStorage` (`keep-it-dry-save-v1`).
-- 16 levels — the four originals (FIRST DRIZZLE, GAP YEAR, TIGHT SQUEEZE, CLOUDBURST) plus twelve new ones: SUNSCREEN, ZIGZAG, DOUBLE DIP, POTHOLE, TRIPLE PLAY, SCORCHED, STONE STEPS, CATWALK, LONG HAUL, SQUALL LINE, HAIL MARY and MONSOON. Every level has its own hand-tuned mesa layout, canopy placement and cloud temperament. The bonus mode below is always open from the title screen.
+- **40 levels, five biomes of 8 levels each.** Every level has its own mesa layout, canopy placement and cloud temperament; each biome gets its own sky, fog, lighting, mesa and shelter palette, distant scenery and drifting weather:
+
+  | # | Biome | Levels | Look | Weather |
+  | --- | --- | --- | --- | --- |
+  | 1 | **SUNBAKED DUNES** | 1–8 | orange clay mesas, cream + orange canopies | clear |
+  | 2 | **FROSTBITE RIDGE** | 9–16 | blue-grey ice mesas, white caps, blue canopies | snow |
+  | 3 | **JADE JUNGLE** | 17–24 | moss-green steps, leafy towers, green canopies | fireflies |
+  | 4 | **EMBER CALDERA** | 25–32 | dark basalt with glowing lava seams, red canopies | embers |
+  | 5 | **STARFALL REACH** | 33–40 | violet stone, glowing teal seams, crystal spires, magenta canopies | star motes |
+
+  The title screen shows one biome at a time: pick a biome tab (each shows how many of its 8 levels you have cleared) and jump straight to any unlocked level. Dunes keeps the eight original levels (FIRST DRIZZLE … POTHOLE); Frost re-skins the next eight (TRIPLE PLAY, COLD SNAP, ICE STEPS, RIDGELINE, LONG HAUL, SNOW SQUALL, HAIL MARY, WHITEOUT); the 24 levels after that (GREENHOUSE … STARFALL) are new, with cloud interval, burst size, spread and damage ramping up across the campaign. Saves from the 16-level version still load: early levels keep their numbers and stars.
+- The **BONUS · SLOW MOTION** level sits after the 40 as an extra 41st challenge and is always open from the title screen.
 - Touch devices get an on-screen joystick plus JUMP / HUNCH buttons.
 
 ### Bonus mode — SLOW MOTION

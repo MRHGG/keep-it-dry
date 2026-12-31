@@ -141,6 +141,7 @@ const LEVELS = [
     name: 'FIRST DRIZZLE',
     tip: 'Reach the sunny pad. If a drop lands on the plant it gets wet — hop between mesas and duck under the striped canopies.',
     seed: 11,
+    biome: 'dunes',
     start: { x: 0, z: 2.0, yaw: Math.PI },
     mesas: [
       { x: 0, z: 0, r: 4.2, top: 0 },
@@ -160,6 +161,7 @@ const LEVELS = [
     name: 'GAP YEAR',
     tip: 'Wider gaps and a pushier cloud. Hold SHIFT to hunch over the plant — most drops bounce off your back.',
     seed: 27,
+    biome: 'dunes',
     start: { x: 0, z: 1.8, yaw: Math.PI },
     mesas: [
       { x: 0, z: 0, r: 3.9, top: 0 },
@@ -180,6 +182,7 @@ const LEVELS = [
     name: 'TIGHT SQUEEZE',
     tip: 'Small stones to land on, and the cloud sometimes double-dips. Keep moving and make every canopy count.',
     seed: 43,
+    biome: 'dunes',
     start: { x: 0, z: 1.9, yaw: Math.PI },
     mesas: [
       { x: 0, z: 0, r: 3.7, top: 0 },
@@ -201,6 +204,7 @@ const LEVELS = [
     name: 'CLOUDBURST',
     tip: 'The big one. Seven mesas, two canopies, one very grumpy cloud. Get that plant to the sun!',
     seed: 59,
+    biome: 'dunes',
     start: { x: 0, z: 1.7, yaw: Math.PI },
     mesas: [
       { x: 0, z: 0, r: 3.5, top: 0 },
@@ -223,6 +227,7 @@ const LEVELS = [
     name: 'SUNSCREEN',
     tip: 'A gentle S-curve to warm up on. Watch the cloud turn dark, and step under a striped canopy when the first drops fall.',
     seed: 71,
+    biome: 'dunes',
     start: { x: 0, z: 2.0, yaw: Math.PI },
     mesas: [
       { x: 0, z: 0, r: 4.0, top: 0 },
@@ -243,6 +248,7 @@ const LEVELS = [
     name: 'ZIGZAG',
     tip: 'Left, right, left, right. The mesas swing wide and the cloud has started to guess where you are going.',
     seed: 83,
+    biome: 'dunes',
     start: { x: 0, z: 1.9, yaw: Math.PI },
     mesas: [
       { x: 0, z: 0, r: 3.9, top: 0 },
@@ -263,6 +269,7 @@ const LEVELS = [
     name: 'DOUBLE DIP',
     tip: 'Sometimes the cloud shakes twice in a row. Stay under the stripes a heartbeat longer before you run.',
     seed: 97,
+    biome: 'dunes',
     start: { x: 0, z: 1.9, yaw: Math.PI },
     mesas: [
       { x: 0, z: 0, r: 3.9, top: 0 },
@@ -283,6 +290,7 @@ const LEVELS = [
     name: 'POTHOLE',
     tip: 'Up and down, up and down. Short hops onto taller stones are fine — just do not clip the edge on the way back down.',
     seed: 109,
+    biome: 'dunes',
     start: { x: 0, z: 1.8, yaw: Math.PI },
     mesas: [
       { x: 0, z: 0, r: 3.8, top: 0 },
@@ -304,6 +312,7 @@ const LEVELS = [
     name: 'TRIPLE PLAY',
     tip: 'Four drops per burst now. The gaps are longer too — pick your moment and commit to the jump.',
     seed: 127,
+    biome: 'frost',
     start: { x: 0, z: 1.9, yaw: Math.PI },
     mesas: [
       { x: 0, z: 0, r: 3.8, top: 0 },
@@ -321,9 +330,10 @@ const LEVELS = [
     cloud: { interval: 2.4, telegraph: 0.72, burst: 4, burstSpan: 0.72, spread: 2.1, lead: 0.5, dmg: 10, doubleChance: 0.2, cool: 0.28 },
   },
   {
-    name: 'SCORCHED',
-    tip: 'The drops hit harder out here. Hunched under SHIFT you take far less damage — slower feet just need better timing.',
+    name: 'COLD SNAP',
+    tip: 'The frost makes every drop hit harder. Hunched under SHIFT you shake most of it off — slower feet just need better timing.',
     seed: 139,
+    biome: 'frost',
     start: { x: 0, z: 1.9, yaw: Math.PI },
     mesas: [
       { x: 0, z: 0, r: 3.8, top: 0 },
@@ -342,9 +352,10 @@ const LEVELS = [
     cloud: { interval: 2.5, telegraph: 0.68, burst: 4, burstSpan: 0.78, spread: 2.0, lead: 0.52, dmg: 12, doubleChance: 0.2, cool: 0.28 },
   },
   {
-    name: 'STONE STEPS',
-    tip: 'Tiny stones and a lot of open air. Land near the middle, not the rim, or your next jump starts from a standstill.',
+    name: 'ICE STEPS',
+    tip: 'Tiny frozen stones and a lot of open air. Land near the middle, not the rim, or your next jump starts from a standstill.',
     seed: 151,
+    biome: 'frost',
     start: { x: 0, z: 1.9, yaw: Math.PI },
     mesas: [
       { x: 0, z: 0, r: 3.5, top: 0 },
@@ -363,9 +374,10 @@ const LEVELS = [
     cloud: { interval: 2.3, telegraph: 0.72, burst: 4, burstSpan: 0.7, spread: 2.2, lead: 0.54, dmg: 10, doubleChance: 0.25, cool: 0.28 },
   },
   {
-    name: 'CATWALK',
-    tip: 'A narrow path that swings from side to side. Drag the camera or tap Q / E so you can see the landing spot.',
+    name: 'RIDGELINE',
+    tip: 'A narrow frozen spine that swings from side to side. Drag the camera or tap Q / E so you can see the landing spot.',
     seed: 163,
+    biome: 'frost',
     start: { x: 0, z: 1.9, yaw: Math.PI },
     mesas: [
       { x: 0, z: 0, r: 3.6, top: 0 },
@@ -385,8 +397,9 @@ const LEVELS = [
   },
   {
     name: 'LONG HAUL',
-    tip: 'Eight jumps and only two canopies. Make every covered moment count and keep your hunch ready in the open.',
+    tip: 'Eight jumps and only two tents. Make every covered moment count and keep your hunch ready out in the cold.',
     seed: 179,
+    biome: 'frost',
     start: { x: 0, z: 2.0, yaw: Math.PI },
     mesas: [
       { x: 0, z: 0, r: 3.8, top: 0 },
@@ -407,9 +420,10 @@ const LEVELS = [
     cloud: { interval: 2.4, telegraph: 0.74, burst: 4, burstSpan: 0.74, spread: 2.1, lead: 0.52, dmg: 10, doubleChance: 0.25, cool: 0.28 },
   },
   {
-    name: 'SQUALL LINE',
-    tip: 'Five-drop squalls roll through in a line. The middle of a burst is the deadliest — that is the moment to be under stripes.',
+    name: 'SNOW SQUALL',
+    tip: 'Five-drop squalls roll through in a line. The middle of a burst is the deadliest — that is the moment to be under cover.',
     seed: 191,
+    biome: 'frost',
     start: { x: 0, z: 1.9, yaw: Math.PI },
     mesas: [
       { x: 0, z: 0, r: 3.7, top: 0 },
@@ -430,8 +444,9 @@ const LEVELS = [
   },
   {
     name: 'HAIL MARY',
-    tip: 'The cloud double-dips half the time now. Two quick bursts in a row — do not leave cover just because the first one stops.',
+    tip: 'The cloud double-dips half the time now. Two quick bursts in a row — do not leave the tent just because the first one stops.',
     seed: 211,
+    biome: 'frost',
     start: { x: 0, z: 1.9, yaw: Math.PI },
     mesas: [
       { x: 0, z: 0, r: 3.7, top: 0 },
@@ -452,9 +467,10 @@ const LEVELS = [
     cloud: { interval: 2.0, telegraph: 0.66, burst: 4, burstSpan: 0.74, spread: 2.4, lead: 0.6, dmg: 11, doubleChance: 0.5, cool: 0.26 },
   },
   {
-    name: 'MONSOON',
-    tip: 'The big one. Ten mesas, three canopies and a cloud with no manners at all. Get that plant to the sun!',
+    name: 'WHITEOUT',
+    tip: 'The big one of the ice: ten frozen steps, three tents and a cloud with no manners at all. Get that plant to the sun!',
     seed: 229,
+    biome: 'frost',
     start: { x: 0, z: 1.9, yaw: Math.PI },
     mesas: [
       { x: 0, z: 0, r: 3.7, top: 0 },
@@ -475,6 +491,569 @@ const LEVELS = [
     ],
     goal: { x: -0.8, z: -42.0 },
     cloud: { interval: 1.9, telegraph: 0.62, burst: 5, burstSpan: 0.82, spread: 2.5, lead: 0.62, dmg: 12, doubleChance: 0.5, cool: 0.26 },
+  },
+  // ---------------------------------------------------------------------
+  // BIOME 3 — JADE JUNGLE (17-24), BIOME 4 — EMBER CALDERA (25-32),
+  // BIOME 5 — STARFALL REACH (33-40). Layouts generated with a jump-range
+  // validator in gen40.py so every gap is inside the real jump envelope.
+  // ---------------------------------------------------------------------
+  {
+    name: 'GREENHOUSE',
+    tip: 'A gentle green start. The cloud still follows you through the vines — step under a striped canopy when it turns dark.',
+    seed: 301,
+    biome: 'jungle',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.8, top: 0 },
+      { x: 4.4, z: -7.18, r: 2.9, top: 0.4 },
+      { x: 6.29, z: -14.51, r: 2.7, top: 0 },
+      { x: 4.15, z: -21.48, r: 2.8, top: 0.4 },
+      { x: 0.24, z: -27.87, r: 2.8, top: 0.4 },
+      { x: -1.73, z: -35.6, r: 3.2, top: 0 },
+    ],
+    shelters: [
+      { x: 6.29, z: -14.51, top: 0, w: 2.5, d: 2.1, yaw: -0.12 },
+      { x: 0.24, z: -27.87, top: 0.4, w: 2.5, d: 2, yaw: -0.11 },
+    ],
+    goal: { x: -1.73, z: -35.6 },
+    cloud: { interval: 2.67, telegraph: 0.8, burst: 3, burstSpan: 0.71, spread: 2.07, lead: 0.47, dmg: 10, doubleChance: 0.13, cool: 0.29 },
+  },
+  {
+    name: 'VINE TIME',
+    tip: 'Small stones that swing left and right. Jump early, land near the middle, and do not let the canopy fool you into stopping.',
+    seed: 317,
+    biome: 'jungle',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.8, top: 0 },
+      { x: 4.18, z: -7.26, r: 2.8, top: 0.4 },
+      { x: 0.12, z: -13.5, r: 2.6, top: 0 },
+      { x: 3.93, z: -19.61, r: 2.7, top: 0.4 },
+      { x: 0.1, z: -26.07, r: 2.9, top: 0.6 },
+      { x: 4.29, z: -32.88, r: 3.2, top: 0.6 },
+    ],
+    shelters: [
+      { x: 4.18, z: -7.26, top: 0.4, w: 2.5, d: 2.3, yaw: -0.02 },
+      { x: 0.1, z: -26.07, top: 0.6, w: 2.6, d: 2.3, yaw: 0.08 },
+    ],
+    goal: { x: 4.29, z: -32.88 },
+    cloud: { interval: 2.62, telegraph: 0.79, burst: 3, burstSpan: 0.71, spread: 2.1, lead: 0.48, dmg: 10, doubleChance: 0.16, cool: 0.28 },
+  },
+  {
+    name: 'MOSSWAY',
+    tip: 'A long green arc with two striped canopies. The drops hit a little harder in the shade — keep an eye on your dryness.',
+    seed: 331,
+    biome: 'jungle',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.8, top: 0 },
+      { x: 2.42, z: -7.93, r: 2.6, top: 0.6 },
+      { x: 5.98, z: -14.33, r: 2.7, top: 0.4 },
+      { x: 10.33, z: -20.52, r: 2.7, top: 0 },
+      { x: 14.02, z: -26.81, r: 2.7, top: 0.6 },
+      { x: 16.21, z: -33.7, r: 2.5, top: 0.6 },
+      { x: 16.21, z: -41.7, r: 3.2, top: 0 },
+    ],
+    shelters: [
+      { x: 5.98, z: -14.33, top: 0.4, w: 2.4, d: 2, yaw: 0.05 },
+      { x: 16.21, z: -33.7, top: 0.6, w: 2.4, d: 2.2, yaw: -0.09 },
+    ],
+    goal: { x: 16.21, z: -41.7 },
+    cloud: { interval: 2.58, telegraph: 0.77, burst: 4, burstSpan: 0.72, spread: 2.12, lead: 0.49, dmg: 10, doubleChance: 0.19, cool: 0.28 },
+  },
+  {
+    name: 'FIREFLIES',
+    tip: 'The cloud has started to double-dip. Stay under the stripes a heartbeat longer before you run.',
+    seed: 347,
+    biome: 'jungle',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.7, top: 0 },
+      { x: 5.19, z: -6.29, r: 2.5, top: 0.4 },
+      { x: 8.31, z: -12.83, r: 2.5, top: 0 },
+      { x: 6.58, z: -19.73, r: 2.6, top: 0.4 },
+      { x: 1.84, z: -25.46, r: 2.7, top: 0.4 },
+      { x: -1.46, z: -32.45, r: 2.7, top: 0 },
+      { x: 0.56, z: -40.29, r: 3.4, top: 0.4 },
+    ],
+    shelters: [
+      { x: 8.31, z: -12.83, top: 0, w: 2.3, d: 2, yaw: -0.14 },
+      { x: 1.84, z: -25.46, top: 0.4, w: 2.6, d: 2, yaw: 0.14 },
+    ],
+    goal: { x: 0.56, z: -40.29 },
+    cloud: { interval: 2.52, telegraph: 0.76, burst: 4, burstSpan: 0.73, spread: 2.15, lead: 0.5, dmg: 10, doubleChance: 0.22, cool: 0.28 },
+  },
+  {
+    name: 'CANOPY RUN',
+    tip: 'Eight stone platforms and only two canopies. Keep moving, and hunch under SHIFT whenever the cloud gets loud.',
+    seed: 353,
+    biome: 'jungle',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.7, top: 0 },
+      { x: -2.07, z: -8.25, r: 2.7, top: 0.2 },
+      { x: -5.34, z: -14.83, r: 2.6, top: 0.6 },
+      { x: -9.36, z: -20.95, r: 2.6, top: 1 },
+      { x: -13.27, z: -27.16, r: 2.7, top: 1 },
+      { x: -16.55, z: -33.67, r: 2.4, top: 0.6 },
+      { x: -18.26, z: -40.41, r: 2.5, top: 1 },
+      { x: -18.26, z: -48.06, r: 3.2, top: 1.4 },
+    ],
+    shelters: [
+      { x: -5.34, z: -14.83, top: 0.6, w: 2.4, d: 2.3, yaw: 0.06 },
+      { x: -16.55, z: -33.67, top: 0.6, w: 2.5, d: 2.2, yaw: -0.04 },
+    ],
+    goal: { x: -18.26, z: -48.06 },
+    cloud: { interval: 2.48, telegraph: 0.75, burst: 4, burstSpan: 0.73, spread: 2.17, lead: 0.51, dmg: 10, doubleChance: 0.25, cool: 0.28 },
+  },
+  {
+    name: 'MUDLARK',
+    tip: 'Up and down through the mud. Short hops onto taller stones are fine — just do not clip the edge on the way back down.',
+    seed: 367,
+    biome: 'jungle',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.7, top: 0 },
+      { x: -4.36, z: -7.17, r: 2.5, top: 0.2 },
+      { x: -0.45, z: -13.22, r: 2.5, top: 0.6 },
+      { x: -4.53, z: -19.53, r: 2.6, top: 0.2 },
+      { x: -0.63, z: -25.6, r: 2.5, top: 0.6 },
+      { x: -4.69, z: -31.81, r: 2.6, top: 0.6 },
+      { x: -0.45, z: -37.79, r: 2.5, top: 0.2 },
+      { x: -4.89, z: -44.35, r: 3.4, top: 0.6 },
+    ],
+    shelters: [
+      { x: -4.36, z: -7.17, top: 0.2, w: 2.5, d: 2.2, yaw: 0.06 },
+      { x: -0.63, z: -25.6, top: 0.6, w: 2.4, d: 2.2, yaw: 0.1 },
+      { x: -0.45, z: -37.79, top: 0.2, w: 2.4, d: 2.1, yaw: 0.13 },
+    ],
+    goal: { x: -4.89, z: -44.35 },
+    cloud: { interval: 2.42, telegraph: 0.74, burst: 4, burstSpan: 0.74, spread: 2.2, lead: 0.52, dmg: 10, doubleChance: 0.28, cool: 0.28 },
+  },
+  {
+    name: 'TOUCH WOOD',
+    tip: 'Tiny mossy stepping stones. Land near the middle, not the rim, or your next jump starts from a standstill.',
+    seed: 379,
+    biome: 'jungle',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.8, top: 0 },
+      { x: -2.5, z: -7.66, r: 2.2, top: 0.6 },
+      { x: -3.66, z: -14.55, r: 2.4, top: 0.4 },
+      { x: -5.2, z: -21.31, r: 2.2, top: 0 },
+      { x: -6.91, z: -27.89, r: 2.3, top: 0.3 },
+      { x: -9.44, z: -34.13, r: 2.2, top: 0.3 },
+      { x: -9.78, z: -40.82, r: 2.4, top: 0.9 },
+      { x: -7.93, z: -48.48, r: 3.3, top: 1.3 },
+    ],
+    shelters: [
+      { x: -3.66, z: -14.55, top: 0.4, w: 2.4, d: 2.2, yaw: -0.03 },
+      { x: -9.44, z: -34.13, top: 0.3, w: 2.5, d: 2.2, yaw: 0.08 },
+    ],
+    goal: { x: -7.93, z: -48.48 },
+    cloud: { interval: 2.38, telegraph: 0.73, burst: 4, burstSpan: 0.75, spread: 2.23, lead: 0.53, dmg: 11, doubleChance: 0.31, cool: 0.28 },
+  },
+  {
+    name: 'HEART OF JADE',
+    tip: 'The jungle\'s big finish: nine stones, a climbing path and a cloud that rarely pauses. Get the plant to the sun!',
+    seed: 389,
+    biome: 'jungle',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.7, top: 0 },
+      { x: 1.98, z: -8.15, r: 2.5, top: 0.4 },
+      { x: 5.04, z: -14.7, r: 2.5, top: 0.8 },
+      { x: 9.05, z: -20.56, r: 2.4, top: 1.2 },
+      { x: 13.3, z: -26.35, r: 2.5, top: 1.2 },
+      { x: 17.6, z: -32.57, r: 2.5, top: 0.8 },
+      { x: 20.61, z: -39.04, r: 2.4, top: 1.2 },
+      { x: 22.33, z: -46.06, r: 2.5, top: 1.6 },
+      { x: 22.33, z: -54.46, r: 3.3, top: 1.2 },
+    ],
+    shelters: [
+      { x: 5.04, z: -14.7, top: 0.8, w: 2.6, d: 2, yaw: 0.06 },
+      { x: 13.3, z: -26.35, top: 1.2, w: 2.4, d: 2.3, yaw: -0.06 },
+      { x: 22.33, z: -46.06, top: 1.6, w: 2.6, d: 2.2, yaw: 0.09 },
+    ],
+    goal: { x: 22.33, z: -54.46 },
+    cloud: { interval: 2.33, telegraph: 0.71, burst: 4, burstSpan: 0.76, spread: 2.25, lead: 0.54, dmg: 11, doubleChance: 0.34, cool: 0.28 },
+  },
+  {
+    name: 'FIRST SPARK',
+    tip: 'Welcome to the caldera. The sky is hot and so are the drops — duck under the striped canopies and keep moving.',
+    seed: 401,
+    biome: 'ember',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.7, top: 0 },
+      { x: 4.2, z: -7.23, r: 2.8, top: 0.6 },
+      { x: 4.93, z: -14.66, r: 2.7, top: 0.4 },
+      { x: 1.69, z: -21.72, r: 2.9, top: 0 },
+      { x: -2.04, z: -28.16, r: 2.8, top: 0.6 },
+      { x: -2.78, z: -36.12, r: 3.2, top: 0.6 },
+    ],
+    shelters: [
+      { x: 4.93, z: -14.66, top: 0.4, w: 2.6, d: 2.1, yaw: 0.05 },
+      { x: -2.04, z: -28.16, top: 0.6, w: 2.4, d: 2.1, yaw: 0.1 },
+    ],
+    goal: { x: -2.78, z: -36.12 },
+    cloud: { interval: 2.5, telegraph: 0.76, burst: 4, burstSpan: 0.73, spread: 2.16, lead: 0.51, dmg: 10, doubleChance: 0.24, cool: 0.28 },
+  },
+  {
+    name: 'CINDER TRAIL',
+    tip: 'A smoky arc over the lava. The cloud is faster here — listen for the thunder and pick your moment to leave cover.',
+    seed: 419,
+    biome: 'ember',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.8, top: 0 },
+      { x: 2.47, z: -7.92, r: 2.6, top: 0.4 },
+      { x: 6.4, z: -14.27, r: 2.7, top: 0 },
+      { x: 10.49, z: -20.29, r: 2.6, top: 0.4 },
+      { x: 14.17, z: -26.77, r: 2.7, top: 0.4 },
+      { x: 16.44, z: -34.06, r: 2.7, top: 0.2 },
+      { x: 16.44, z: -42.03, r: 3.3, top: 0.4 },
+    ],
+    shelters: [
+      { x: 6.4, z: -14.27, top: 0, w: 2.6, d: 2.3, yaw: -0.11 },
+      { x: 16.44, z: -34.06, top: 0.2, w: 2.4, d: 2.2, yaw: -0.13 },
+    ],
+    goal: { x: 16.44, z: -42.03 },
+    cloud: { interval: 2.45, telegraph: 0.74, burst: 4, burstSpan: 0.74, spread: 2.19, lead: 0.51, dmg: 10, doubleChance: 0.27, cool: 0.28 },
+  },
+  {
+    name: 'HOT STEPPING',
+    tip: 'Steps climbing through the heat. Four-drop bursts now: do not leave cover until the last drop has landed.',
+    seed: 431,
+    biome: 'ember',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.8, top: 0 },
+      { x: -4.42, z: -7.09, r: 2.5, top: 0.4 },
+      { x: -0.84, z: -13.22, r: 2.5, top: 0.8 },
+      { x: -4.77, z: -19.31, r: 2.7, top: 1.2 },
+      { x: -0.81, z: -25.68, r: 2.5, top: 1.2 },
+      { x: -4.57, z: -31.93, r: 2.6, top: 1.2 },
+      { x: -0.75, z: -38.5, r: 2.6, top: 0.8 },
+      { x: -4.96, z: -45.35, r: 3.4, top: 1.2 },
+    ],
+    shelters: [
+      { x: -0.84, z: -13.22, top: 0.8, w: 2.6, d: 2.3, yaw: 0.04 },
+      { x: -4.57, z: -31.93, top: 1.2, w: 2.3, d: 2, yaw: -0.04 },
+    ],
+    goal: { x: -4.96, z: -45.35 },
+    cloud: { interval: 2.4, telegraph: 0.73, burst: 4, burstSpan: 0.75, spread: 2.21, lead: 0.52, dmg: 10, doubleChance: 0.3, cool: 0.28 },
+  },
+  {
+    name: 'BASALT',
+    tip: 'A straight run of dark basalt pillars, up and down. With little warning, SHIFT is your best friend.',
+    seed: 443,
+    biome: 'ember',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.7, top: 0 },
+      { x: 2.42, z: -7.92, r: 2.5, top: 0.4 },
+      { x: 3.76, z: -15.01, r: 2.4, top: 0 },
+      { x: 3, z: -21.88, r: 2.5, top: 0.4 },
+      { x: 0.89, z: -28.75, r: 2.6, top: 0.8 },
+      { x: -0.44, z: -35.86, r: 2.4, top: 0.8 },
+      { x: 0.35, z: -42.81, r: 2.3, top: 0.4 },
+      { x: 2.59, z: -50.12, r: 3.2, top: 0.8 },
+    ],
+    shelters: [
+      { x: 3.76, z: -15.01, top: 0, w: 2.4, d: 2.2, yaw: -0.04 },
+      { x: -0.44, z: -35.86, top: 0.8, w: 2.6, d: 2.3, yaw: 0.09 },
+    ],
+    goal: { x: 2.59, z: -50.12 },
+    cloud: { interval: 2.35, telegraph: 0.72, burst: 4, burstSpan: 0.75, spread: 2.24, lead: 0.53, dmg: 11, doubleChance: 0.33, cool: 0.28 },
+  },
+  {
+    name: 'ASH CLOUD',
+    tip: 'The path curls around a smoking vent. Drag the camera or tap Q / E so you can see the next landing.',
+    seed: 457,
+    biome: 'ember',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.7, top: 0 },
+      { x: 1.42, z: -8.21, r: 2.6, top: 0.6 },
+      { x: 3.44, z: -15.33, r: 2.5, top: 0.4 },
+      { x: 6.28, z: -21.93, r: 2.4, top: 0 },
+      { x: 9.48, z: -27.86, r: 2.4, top: 0.6 },
+      { x: 13.42, z: -33.64, r: 2.4, top: 0.6 },
+      { x: 18.35, z: -39.28, r: 2.6, top: 0 },
+      { x: 24.32, z: -44.6, r: 3.3, top: 0.4 },
+    ],
+    shelters: [
+      { x: 3.44, z: -15.33, top: 0.4, w: 2.6, d: 2.1, yaw: -0.1 },
+      { x: 13.42, z: -33.64, top: 0.6, w: 2.4, d: 2.1, yaw: 0.01 },
+    ],
+    goal: { x: 24.32, z: -44.6 },
+    cloud: { interval: 2.3, telegraph: 0.71, burst: 4, burstSpan: 0.76, spread: 2.27, lead: 0.54, dmg: 11, doubleChance: 0.36, cool: 0.27 },
+  },
+  {
+    name: 'LAVA LANE',
+    tip: 'A wide snake of stone above the lava. Three canopies, five-drop bursts — use every one of them.',
+    seed: 461,
+    biome: 'ember',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.7, top: 0 },
+      { x: 5.21, z: -6.31, r: 2.4, top: 0.4 },
+      { x: 6.39, z: -13.34, r: 2.4, top: 0 },
+      { x: 2.84, z: -19.46, r: 2.5, top: 0.2 },
+      { x: -1.86, z: -25.17, r: 2.6, top: 0.2 },
+      { x: -3.05, z: -32.55, r: 2.6, top: 0.6 },
+      { x: 0.69, z: -38.92, r: 2.5, top: 1 },
+      { x: 5.25, z: -44.5, r: 2.5, top: 1 },
+      { x: 6.5, z: -52.5, r: 3.2, top: 0.6 },
+    ],
+    shelters: [
+      { x: 6.39, z: -13.34, top: 0, w: 2.4, d: 2.1, yaw: -0.03 },
+      { x: -3.05, z: -32.55, top: 0.6, w: 2.3, d: 2.1, yaw: -0.13 },
+      { x: 5.25, z: -44.5, top: 1, w: 2.3, d: 2.2, yaw: -0.04 },
+    ],
+    goal: { x: 6.5, z: -52.5 },
+    cloud: { interval: 2.25, telegraph: 0.7, burst: 4, burstSpan: 0.77, spread: 2.29, lead: 0.55, dmg: 11, doubleChance: 0.39, cool: 0.27 },
+  },
+  {
+    name: 'CINDER SPRINT',
+    tip: 'Small stones, zigzag jumps and a cloud that double-dips more often than not. Keep your feet quick.',
+    seed: 479,
+    biome: 'ember',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.8, top: 0 },
+      { x: 4.15, z: -7.39, r: 2.4, top: 0.4 },
+      { x: 0.56, z: -13.97, r: 2.5, top: 0 },
+      { x: 4.11, z: -20.05, r: 2.3, top: 0.4 },
+      { x: 0.58, z: -25.92, r: 2.3, top: 0.8 },
+      { x: 3.97, z: -32.14, r: 2.4, top: 0.8 },
+      { x: 0.59, z: -38.27, r: 2.2, top: 0.4 },
+      { x: 3.85, z: -44.32, r: 2.4, top: 0.8 },
+      { x: -0.03, z: -51.29, r: 3.2, top: 1.2 },
+    ],
+    shelters: [
+      { x: 4.15, z: -7.39, top: 0.4, w: 2.4, d: 2.1, yaw: -0.01 },
+      { x: 0.58, z: -25.92, top: 0.8, w: 2.4, d: 2.3, yaw: 0.02 },
+      { x: 0.59, z: -38.27, top: 0.4, w: 2.4, d: 2, yaw: 0.06 },
+    ],
+    goal: { x: -0.03, z: -51.29 },
+    cloud: { interval: 2.2, telegraph: 0.68, burst: 5, burstSpan: 0.77, spread: 2.32, lead: 0.56, dmg: 11, doubleChance: 0.42, cool: 0.27 },
+  },
+  {
+    name: 'CALDERA',
+    tip: 'The caldera\'s big one: ten stones, a climbing arc and no mercy from the cloud. Get that plant to the sun!',
+    seed: 491,
+    biome: 'ember',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.8, top: 0 },
+      { x: 1.87, z: -8.19, r: 2.4, top: 0.4 },
+      { x: 4.82, z: -14.52, r: 2.4, top: 0.8 },
+      { x: 8.69, z: -20.3, r: 2.4, top: 1.2 },
+      { x: 13.16, z: -25.98, r: 2.5, top: 1.2 },
+      { x: 17.8, z: -31.96, r: 2.5, top: 1 },
+      { x: 21.88, z: -37.91, r: 2.5, top: 1.4 },
+      { x: 24.98, z: -44.7, r: 2.6, top: 1.6 },
+      { x: 26.69, z: -51.98, r: 2.3, top: 1.2 },
+      { x: 26.69, z: -59.85, r: 3.3, top: 1.4 },
+    ],
+    shelters: [
+      { x: 4.82, z: -14.52, top: 0.8, w: 2.6, d: 2.2, yaw: -0.14 },
+      { x: 13.16, z: -25.98, top: 1.2, w: 2.6, d: 2.3, yaw: -0.01 },
+      { x: 24.98, z: -44.7, top: 1.6, w: 2.6, d: 2, yaw: 0 },
+    ],
+    goal: { x: 26.69, z: -59.85 },
+    cloud: { interval: 2.15, telegraph: 0.67, burst: 5, burstSpan: 0.78, spread: 2.34, lead: 0.57, dmg: 11, doubleChance: 0.45, cool: 0.27 },
+  },
+  {
+    name: 'NIGHT BLOOM',
+    tip: 'Somehow it is even prettier after dark. The cloud is quick up here — use the canopies and do not rush the gaps.',
+    seed: 503,
+    biome: 'starfall',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.7, top: 0 },
+      { x: 4.43, z: -6.78, r: 2.5, top: 0.4 },
+      { x: 6.29, z: -14.01, r: 2.7, top: 0 },
+      { x: 3.97, z: -20.84, r: 2.5, top: 0.4 },
+      { x: 0.04, z: -26.86, r: 2.7, top: 0.4 },
+      { x: -1.94, z: -34.68, r: 3.2, top: 0 },
+    ],
+    shelters: [
+      { x: 6.29, z: -14.01, top: 0, w: 2.5, d: 2.2, yaw: -0.04 },
+      { x: 0.04, z: -26.86, top: 0.4, w: 2.5, d: 2.1, yaw: -0.11 },
+    ],
+    goal: { x: -1.94, z: -34.68 },
+    cloud: { interval: 2.33, telegraph: 0.71, burst: 4, burstSpan: 0.76, spread: 2.25, lead: 0.54, dmg: 11, doubleChance: 0.34, cool: 0.28 },
+  },
+  {
+    name: 'MOONPATH',
+    tip: 'A curving climb across moonlit stone. Five-drop bursts are common now, so plan your route under the stripes.',
+    seed: 521,
+    biome: 'starfall',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.7, top: 0 },
+      { x: -2.59, z: -7.96, r: 2.5, top: 0.4 },
+      { x: -6.24, z: -13.98, r: 2.5, top: 0.8 },
+      { x: -10.47, z: -19.78, r: 2.5, top: 1.2 },
+      { x: -14.28, z: -26.18, r: 2.7, top: 1.2 },
+      { x: -16.62, z: -33.38, r: 2.5, top: 0.8 },
+      { x: -16.62, z: -41.34, r: 3.3, top: 1.2 },
+    ],
+    shelters: [
+      { x: -6.24, z: -13.98, top: 0.8, w: 2.6, d: 2.2, yaw: -0.12 },
+      { x: -16.62, z: -33.38, top: 0.8, w: 2.5, d: 2.1, yaw: 0.11 },
+    ],
+    goal: { x: -16.62, z: -41.34 },
+    cloud: { interval: 2.27, telegraph: 0.7, burst: 4, burstSpan: 0.76, spread: 2.28, lead: 0.55, dmg: 11, doubleChance: 0.37, cool: 0.27 },
+  },
+  {
+    name: 'STARGAZER',
+    tip: 'A sharp zigzag with small stones. Jump from the middle, land on the middle, and hunch when the thunder rolls.',
+    seed: 541,
+    biome: 'starfall',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.8, top: 0 },
+      { x: -4.44, z: -7.21, r: 2.6, top: 0.6 },
+      { x: -0.52, z: -13.22, r: 2.3, top: 0.4 },
+      { x: -4.31, z: -19.11, r: 2.3, top: 0 },
+      { x: -0.56, z: -24.98, r: 2.5, top: 0.6 },
+      { x: -4.48, z: -30.96, r: 2.4, top: 0.6 },
+      { x: -0.64, z: -37.46, r: 2.6, top: 0 },
+      { x: -5.24, z: -44.24, r: 3.3, top: 0.4 },
+    ],
+    shelters: [
+      { x: -4.44, z: -7.21, top: 0.6, w: 2.5, d: 2.2, yaw: -0.01 },
+      { x: -0.56, z: -24.98, top: 0.6, w: 2.4, d: 2.1, yaw: -0.05 },
+      { x: -0.64, z: -37.46, top: 0, w: 2.6, d: 2.2, yaw: -0.03 },
+    ],
+    goal: { x: -5.24, z: -44.24 },
+    cloud: { interval: 2.23, telegraph: 0.69, burst: 5, burstSpan: 0.77, spread: 2.31, lead: 0.55, dmg: 11, doubleChance: 0.4, cool: 0.27 },
+  },
+  {
+    name: 'ORBIT',
+    tip: 'The path curls like a comet\'s tail. Tap Q / E to swing the camera around and watch for the double dip.',
+    seed: 557,
+    biome: 'starfall',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.8, top: 0 },
+      { x: -1.32, z: -8.39, r: 2.6, top: 0.4 },
+      { x: -3.33, z: -15.54, r: 2.5, top: 0 },
+      { x: -6.07, z: -22.1, r: 2.5, top: 0.4 },
+      { x: -9.57, z: -28.51, r: 2.6, top: 0.8 },
+      { x: -14.02, z: -34.49, r: 2.6, top: 0.8 },
+      { x: -19.15, z: -40.05, r: 2.7, top: 0.4 },
+      { x: -25.17, z: -45.45, r: 3.3, top: 0.8 },
+    ],
+    shelters: [
+      { x: -3.33, z: -15.54, top: 0, w: 2.4, d: 2.2, yaw: 0.11 },
+      { x: -14.02, z: -34.49, top: 0.8, w: 2.4, d: 2.3, yaw: 0.14 },
+    ],
+    goal: { x: -25.17, z: -45.45 },
+    cloud: { interval: 2.17, telegraph: 0.68, burst: 5, burstSpan: 0.78, spread: 2.33, lead: 0.56, dmg: 11, doubleChance: 0.43, cool: 0.27 },
+  },
+  {
+    name: 'COMET RUSH',
+    tip: 'A twisting chain of stones with barely a moment to breathe. The cloud double-dips more often than not.',
+    seed: 563,
+    biome: 'starfall',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.7, top: 0 },
+      { x: -0.41, z: -8.53, r: 2.5, top: 0.4 },
+      { x: 0.04, z: -15.81, r: 2.3, top: 0 },
+      { x: 1.32, z: -22.62, r: 2.3, top: 0.4 },
+      { x: 2.15, z: -29.58, r: 2.3, top: 0.4 },
+      { x: 2.79, z: -36.73, r: 2.4, top: 0 },
+      { x: 1.39, z: -43.73, r: 2.5, top: 0.4 },
+      { x: 0.09, z: -51.73, r: 3.3, top: 0.4 },
+    ],
+    shelters: [
+      { x: 0.04, z: -15.81, top: 0, w: 2.3, d: 2.1, yaw: -0.05 },
+      { x: 2.79, z: -36.73, top: 0, w: 2.4, d: 2.1, yaw: 0.06 },
+    ],
+    goal: { x: 0.09, z: -51.73 },
+    cloud: { interval: 2.12, telegraph: 0.67, burst: 5, burstSpan: 0.78, spread: 2.36, lead: 0.57, dmg: 11, doubleChance: 0.46, cool: 0.27 },
+  },
+  {
+    name: 'NOVA STEPS',
+    tip: 'Tiny stepping stones climbing in bursts. Land near the middle and keep your hunch ready in the open.',
+    seed: 577,
+    biome: 'starfall',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.8, top: 0 },
+      { x: 3.89, z: -7.46, r: 2.4, top: 0.4 },
+      { x: 0.82, z: -13.68, r: 2.2, top: 0.8 },
+      { x: 3.95, z: -19.61, r: 2.2, top: 1.2 },
+      { x: 0.76, z: -25.61, r: 2.2, top: 1.2 },
+      { x: 3.77, z: -31.61, r: 2.2, top: 1.2 },
+      { x: 0.42, z: -37.87, r: 2.3, top: 0.8 },
+      { x: 3.6, z: -43.87, r: 2.2, top: 1.2 },
+      { x: 0.33, z: -50.73, r: 3.2, top: 1.6 },
+    ],
+    shelters: [
+      { x: 3.89, z: -7.46, top: 0.4, w: 2.4, d: 2.1, yaw: 0.05 },
+      { x: 0.76, z: -25.61, top: 1.2, w: 2.4, d: 2.1, yaw: 0.03 },
+      { x: 0.42, z: -37.87, top: 0.8, w: 2.4, d: 2.1, yaw: -0.02 },
+    ],
+    goal: { x: 0.33, z: -50.73 },
+    cloud: { interval: 2.08, telegraph: 0.65, burst: 5, burstSpan: 0.79, spread: 2.38, lead: 0.58, dmg: 12, doubleChance: 0.49, cool: 0.27 },
+  },
+  {
+    name: 'EVENTIDE',
+    tip: 'Nine stones, an S-curve and a cloud that has stopped being polite. Use every canopy.',
+    seed: 587,
+    biome: 'starfall',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.7, top: 0 },
+      { x: 2.25, z: -8.13, r: 2.5, top: 0.4 },
+      { x: 5.76, z: -14.8, r: 2.5, top: 0 },
+      { x: 10.19, z: -20.69, r: 2.6, top: 0.4 },
+      { x: 14.99, z: -26.45, r: 2.5, top: 0.8 },
+      { x: 19.41, z: -32.17, r: 2.3, top: 0.8 },
+      { x: 22.88, z: -38.67, r: 2.4, top: 0.4 },
+      { x: 24.69, z: -45.51, r: 2.4, top: 0.8 },
+      { x: 24.69, z: -53.43, r: 3.2, top: 1.2 },
+    ],
+    shelters: [
+      { x: 5.76, z: -14.8, top: 0, w: 2.5, d: 2.1, yaw: 0.13 },
+      { x: 19.41, z: -32.17, top: 0.8, w: 2.6, d: 2.1, yaw: -0.08 },
+      { x: 24.69, z: -45.51, top: 0.8, w: 2.5, d: 2.2, yaw: -0.02 },
+    ],
+    goal: { x: 24.69, z: -53.43 },
+    cloud: { interval: 2.03, telegraph: 0.64, burst: 5, burstSpan: 0.8, spread: 2.41, lead: 0.59, dmg: 12, doubleChance: 0.52, cool: 0.27 },
+  },
+  {
+    name: 'STARFALL',
+    tip: 'The last path: ten stones, a climbing snake and the angriest cloud in the sky. Bring the plant home!',
+    seed: 599,
+    biome: 'starfall',
+    start: { x: 0, z: 1.9, yaw: Math.PI },
+    mesas: [
+      { x: 0, z: 0, r: 3.7, top: 0 },
+      { x: 5.79, z: -6.11, r: 2.3, top: 0.4 },
+      { x: 7.37, z: -13.14, r: 2.4, top: 0.6 },
+      { x: 3.74, z: -19.2, r: 2.4, top: 1 },
+      { x: -1.33, z: -24.56, r: 2.5, top: 1 },
+      { x: -2.9, z: -31.77, r: 2.3, top: 0.8 },
+      { x: 0.71, z: -37.73, r: 2.3, top: 1.2 },
+      { x: 5.55, z: -42.87, r: 2.4, top: 1.6 },
+      { x: 7.04, z: -49.95, r: 2.3, top: 1.2 },
+      { x: 2.95, z: -56.65, r: 3.2, top: 1.4 },
+    ],
+    shelters: [
+      { x: 7.37, z: -13.14, top: 0.6, w: 2.4, d: 2.2, yaw: -0.02 },
+      { x: -1.33, z: -24.56, top: 1, w: 2.4, d: 2.3, yaw: -0.01 },
+      { x: 5.55, z: -42.87, top: 1.6, w: 2.6, d: 2, yaw: -0.05 },
+    ],
+    goal: { x: 2.95, z: -56.65 },
+    cloud: { interval: 1.98, telegraph: 0.63, burst: 5, burstSpan: 0.8, spread: 2.44, lead: 0.6, dmg: 12, doubleChance: 0.55, cool: 0.26 },
   },
   // ---------------------------------------------------------------------
   // BONUS MODE — inspired by the second reel: "so i added slow motion."
@@ -507,6 +1086,76 @@ const LEVELS = [
 const CAMPAIGN = LEVELS.filter(L => !L.dive).length; // normal mesa levels (the bonus dive level comes after them)
 const BONUS_INDEX = LEVELS.findIndex(L => L.dive);
 const IS_BONUS = i => !!(LEVELS[i] && LEVELS[i].dive);
+
+/* ---------------------------------------------------------------------
+   Biomes — every 8 campaign levels get their own palette, sky, weather
+   and distant scenery. `accent` also tints the HUD badge + picker.
+   --------------------------------------------------------------------- */
+const BIOMES = {
+  dunes: {
+    short: 'DUNES', name: 'SUNBAKED DUNES', accent: '#ef7f37', accent2: '#ffb24d',
+    sky: { top: 0x2764d6, mid: 0x6fa9ee, hor: 0xfbe7cb, low: 0xf3cfa4 },
+    fog: 0xf5d7b6, fogNear: 46, fogFar: 190,
+    hemi: { sky: 0xcfe2ff, ground: 0xe8a066, intensity: 1.35 },
+    amb: { color: 0xffe7cf, intensity: 0.28 },
+    sun: { color: 0xfff0da, intensity: 2.65 },
+    mesa: { bands: [0xe0843f, 0xd3743a, 0xe68d49, 0xda7b3c], cap: 0xd87a3c, top: 0xf2aa62, glow: null, glowColor: 0xff8a2a, glowInt: 0 },
+    bg: { pal: [0xe3925a, 0xdd8a55, 0xe89b63, 0xd88352, 0xeb9f66], cap: 0xe89a60, bev: 0xf0a76c, bevGlow: false, glowAt: null, glowColor: 0xff8a2a, glowInt: 0, feature: null },
+    stripe: ['#fdf1dd', '#e3682f'], post: 0x5e3b25,
+    amb3d: null,
+  },
+  frost: {
+    short: 'FROST', name: 'FROSTBITE RIDGE', accent: '#4a8fd8', accent2: '#a8d4ff',
+    sky: { top: 0x2b5fc0, mid: 0x79b0ea, hor: 0xeaf5ff, low: 0xc6ddf4 },
+    fog: 0xdfeefc, fogNear: 44, fogFar: 185,
+    hemi: { sky: 0xd6e9ff, ground: 0x9dbbe0, intensity: 1.4 },
+    amb: { color: 0xe8f2ff, intensity: 0.32 },
+    sun: { color: 0xf6fbff, intensity: 2.5 },
+    mesa: { bands: [0x9db7d6, 0x89a5ca, 0xb7cfe8, 0x7d9bc0], cap: 0x8aa7cc, top: 0xf3f9ff, glow: null, glowColor: 0, glowInt: 0 },
+    bg: { pal: [0xa9c3e0, 0x93b1d4, 0xbcd3ec, 0x86a4c8], cap: 0xdcecf8, bev: 0xffffff, bevGlow: false, glowAt: null, glowColor: 0, glowInt: 0, feature: 'snowcap' },
+    stripe: ['#fff6e8', '#3d72be'], post: 0x3f4c63,
+    amb3d: 'snow',
+  },
+  jungle: {
+    short: 'JUNGLE', name: 'JADE JUNGLE', accent: '#2f9463', accent2: '#8fe08a',
+    sky: { top: 0x1f74a4, mid: 0x66c3cf, hor: 0xdcf5d2, low: 0xa9ddb0 },
+    fog: 0xcdeccb, fogNear: 40, fogFar: 175,
+    hemi: { sky: 0xdcf7e8, ground: 0x5c9850, intensity: 1.36 },
+    amb: { color: 0xdcf6c8, intensity: 0.3 },
+    sun: { color: 0xfff6d6, intensity: 2.55 },
+    mesa: { bands: [0x4f8050, 0x6b9052, 0x3f6c4c, 0x7b9b58], cap: 0x497747, top: 0x82c25c, glow: null, glowColor: 0, glowInt: 0 },
+    bg: { pal: [0x3f7b58, 0x4f8b5f, 0x356c57, 0x5d9562], cap: 0x6fae5e, bev: 0x9bd26a, bevGlow: false, glowAt: null, glowColor: 0, glowInt: 0, feature: 'canopy' },
+    stripe: ['#fff3d6', '#1f8a70'], post: 0x4a3222,
+    amb3d: 'firefly',
+  },
+  ember: {
+    short: 'EMBER', name: 'EMBER CALDERA', accent: '#d8482c', accent2: '#ffb057',
+    sky: { top: 0x24132f, mid: 0x6f2a48, hor: 0xf08a4c, low: 0xffb468 },
+    fog: 0xd98a66, fogNear: 40, fogFar: 170,
+    hemi: { sky: 0xffb98a, ground: 0x5a2a2c, intensity: 1.28 },
+    amb: { color: 0xffb07a, intensity: 0.27 },
+    sun: { color: 0xffd2a8, intensity: 2.5 },
+    mesa: { bands: [0x4c3946, 0x5c414a, 0x42313f], cap: 0x3e2c38, top: 0x8c6c5e, glow: [2, 5, 8], glowColor: 0xff7a26, glowInt: 0.95 },
+    bg: { pal: [0x4a3340, 0x5c3d45, 0x3b2b37, 0x68424a], cap: 0x3f2c38, bev: 0xff8a3a, bevGlow: true, glowAt: [2], glowColor: 0xff6a1e, glowInt: 0.9, feature: null },
+    stripe: ['#fff0d8', '#b8322c'], post: 0x2f2226,
+    amb3d: 'ember',
+  },
+  starfall: {
+    short: 'STARFALL', name: 'STARFALL REACH', accent: '#6d55c8', accent2: '#9ff2e6',
+    sky: { top: 0x130f3a, mid: 0x3c2c7e, hor: 0xd27ab4, low: 0x7c4eac },
+    fog: 0x6c50a2, fogNear: 40, fogFar: 175,
+    hemi: { sky: 0xc4aeff, ground: 0x5e4694, intensity: 1.36 },
+    amb: { color: 0xd8c8ff, intensity: 0.3 },
+    sun: { color: 0xffe8ff, intensity: 2.45 },
+    mesa: { bands: [0x5b4a96, 0x6a58aa, 0x4a3d82], cap: 0x4f4188, top: 0x9f92de, glow: [1, 4, 7], glowColor: 0x62f0e0, glowInt: 0.85 },
+    bg: { pal: [0x4c4090, 0x5e50a8, 0x3f357e, 0x6e5eb8], cap: 0x53469a, bev: 0x7af2e6, bevGlow: true, glowAt: [1], glowColor: 0x58e6d6, glowInt: 0.85, feature: 'crystal' },
+    stripe: ['#fff0fb', '#a34ad6'], post: 0x3a2f5e,
+    amb3d: 'star',
+  },
+};
+const BIOME_ORDER = ['dunes', 'frost', 'jungle', 'ember', 'starfall'];
+let curBiome = BIOMES.dunes;
+const biomeOf = def => BIOMES[def && def.biome] || BIOMES.dunes;
 
 /* ---------------------------------------------------------------------
    Renderer / scene / camera / sky / lights
@@ -578,6 +1227,12 @@ function stdMat(hex, rough = 0.94) {
   if (!matCache.has(k)) matCache.set(k, new T.MeshStandardMaterial({ color: hex, roughness: rough, metalness: 0 }));
   return matCache.get(k);
 }
+// self-lit accent material (lava seams, glow-crystal seams, beacons)
+function glowMat(hex, emis, intensity, rough = 0.55) {
+  const k = 'glow_' + hex + '_' + emis + '_' + intensity;
+  if (!matCache.has(k)) matCache.set(k, new T.MeshStandardMaterial({ color: hex, emissive: emis, emissiveIntensity: intensity, roughness: rough, metalness: 0 }));
+  return matCache.get(k);
+}
 
 const M = {
   suit: new T.MeshStandardMaterial({ color: 0x181a20, roughness: 0.85 }),
@@ -604,19 +1259,19 @@ const M = {
   bit: new T.MeshStandardMaterial({ color: 0x53a9ff, roughness: 0.15, emissive: 0x1f6fe6, emissiveIntensity: 0.45 }),
 };
 
-// Striped fabric texture for the shelters
-function makeStripeTexture() {
+// Striped fabric texture for the shelters (colours per biome, cached)
+function makeStripeTexture(base, ink) {
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 512;
   const g = cv.getContext('2d');
   const stripes = 8, w = cv.width / stripes;
-  g.fillStyle = '#fdf1dd'; g.fillRect(0, 0, 512, 512);
-  g.fillStyle = '#e3682f';
+  g.fillStyle = base || '#fdf1dd'; g.fillRect(0, 0, 512, 512);
+  g.fillStyle = ink || '#e3682f';
   for (let i = 0; i < stripes; i += 2) g.fillRect(i * w, 0, w, 512);
   // soft cloth shading
   const gr = g.createLinearGradient(0, 0, 0, 512);
   gr.addColorStop(0, 'rgba(255,255,255,0.22)');
   gr.addColorStop(0.5, 'rgba(255,255,255,0)');
-  gr.addColorStop(1, 'rgba(90,30,0,0.18)');
+  gr.addColorStop(1, 'rgba(20,10,0,0.2)');
   g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
   // weave texture
   g.globalAlpha = 0.06; g.fillStyle = '#000';
@@ -627,7 +1282,13 @@ function makeStripeTexture() {
   tex.anisotropy = 4;
   return tex;
 }
-const stripeMat = new T.MeshStandardMaterial({ map: makeStripeTexture(), roughness: 0.92, side: T.DoubleSide });
+const stripeTexCache = new Map();
+function stripeTexture(th) {
+  const k = th.stripe[0] + '|' + th.stripe[1];
+  if (!stripeTexCache.has(k)) stripeTexCache.set(k, makeStripeTexture(th.stripe[0], th.stripe[1]));
+  return stripeTexCache.get(k);
+}
+const stripeMat = new T.MeshStandardMaterial({ map: stripeTexture(BIOMES.dunes), roughness: 0.92, side: T.DoubleSide });
 
 const pillarGeo = new T.CylinderGeometry(1, 1, 1, 18);
 const postGeo = new T.CylinderGeometry(0.085, 0.1, 1, 8);
@@ -635,10 +1296,8 @@ const postGeo = new T.CylinderGeometry(0.085, 0.1, 1, 8);
 /* ---------------------------------------------------------------------
    Mesa builder
    --------------------------------------------------------------------- */
-const MESA_BANDS = [0xe0843f, 0xd3743a, 0xe68d49, 0xda7b3c];
-const MESA_CAP = 0xd87a3c;
-const MESA_TOP = 0xf2aa62;
-function makeMesa(m) {
+function makeMesa(m, th) {
+  const theme = th || BIOMES.dunes, mb = theme.mesa;
   const g = new T.Group();
   g.position.set(m.x, m.top, m.z);
   const seg = m.r > 3.2 ? 36 : (m.r > 2.3 ? 30 : 24);
@@ -647,16 +1306,19 @@ function makeMesa(m) {
   for (let i = 0; i < nBands; i++) {
     const h = bandH;
     const rr = m.r + (i === 0 ? 0.075 : (i % 2 ? 0.075 : 0.0));
-    const band = new T.Mesh(new T.CylinderGeometry(rr, rr, h + 0.02, seg), stdMat(MESA_BANDS[i % MESA_BANDS.length]));
+    const mat = (mb.glow && mb.glow.indexOf(i) >= 0)
+      ? glowMat(mb.glowColor, mb.glowColor, mb.glowInt)
+      : stdMat(mb.bands[i % mb.bands.length]);
+    const band = new T.Mesh(new T.CylinderGeometry(rr, rr, h + 0.02, seg), mat);
     band.position.y = -0.56 - h / 2 - i * bandH;
     band.castShadow = true; band.receiveShadow = true;
     g.add(band);
   }
   // top rim cap
-  const cap = new T.Mesh(new T.CylinderGeometry(m.r + 0.075, m.r + 0.075, 0.56, seg), stdMat(MESA_CAP));
+  const cap = new T.Mesh(new T.CylinderGeometry(m.r + 0.075, m.r + 0.075, 0.56, seg), stdMat(mb.cap));
   cap.position.y = -0.28; cap.castShadow = true; cap.receiveShadow = true; g.add(cap);
   // rounded bevel that also forms the flat top
-  const bevel = new T.Mesh(new T.CylinderGeometry(m.r - 0.18, m.r + 0.075, 0.16, seg), stdMat(MESA_TOP));
+  const bevel = new T.Mesh(new T.CylinderGeometry(m.r - 0.18, m.r + 0.075, 0.16, seg), stdMat(mb.top));
   bevel.position.y = -0.08; bevel.receiveShadow = true; bevel.castShadow = true; g.add(bevel);
   return g;
 }
@@ -665,7 +1327,8 @@ function makeMesa(m) {
    Shelter builder (striped canopy on posts)
    --------------------------------------------------------------------- */
 const SHELTER_H = 4.25; // slab top above mesa top
-function makeShelter(s) {
+function makeShelter(s, th) {
+  const theme = th || BIOMES.dunes, post = stdMat(theme.post, 0.92);
   const g = new T.Group();
   g.position.set(s.x, s.top, s.z);
   g.rotation.y = s.yaw || 0;
@@ -682,14 +1345,14 @@ function makeShelter(s) {
     g.add(m);
   }
   // ridge pole
-  const ridge = new T.Mesh(new T.CylinderGeometry(0.075, 0.075, roofW + 0.1, 10), M.post);
+  const ridge = new T.Mesh(new T.CylinderGeometry(0.075, 0.075, roofW + 0.1, 10), post);
   ridge.rotation.z = Math.PI / 2; ridge.position.y = ridgeY + 0.035;
   ridge.castShadow = true; g.add(ridge);
   // four posts reaching up to the underside of the tarp
   const fx = s.w / 2 - 0.16, fz = s.d / 2 - 0.16;
   const postTop = eaveY + (1 - fz / half) * rise - 0.05;
   for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-    const p = new T.Mesh(postGeo, M.post);
+    const p = new T.Mesh(postGeo, post);
     p.position.set(sx * fx, postTop / 2, sz * fz);
     p.scale.y = postTop;
     p.castShadow = true; g.add(p);
@@ -1077,24 +1740,57 @@ function resetFxPools() {
 /* ---------------------------------------------------------------------
    Background scenery
    --------------------------------------------------------------------- */
-const BG_PAL = [0xe3925a, 0xdd8a55, 0xe89b63, 0xd88352, 0xeb9f66];
-function buildBackground(seed, platforms) {
+const bgBlobGeo = new T.IcosahedronGeometry(1, 1);
+const bgConeGeo = new T.ConeGeometry(1, 1, 5);
+const BG_CANOPY_PAL = [0x4f9a52, 0x63ab55, 0x3f8a55, 0x74b95c];
+function buildBackground(seed, platforms, th) {
+  const theme = th || BIOMES.dunes, tb = theme.bg;
   const g = new T.Group();
   const rnd = mulberry32(seed);
   const addPillar = (x, z, r, top, bandH, bands, rnd2) => {
     const grp = new T.Group(); grp.position.set(x, top, z);
     let rr = r;
     for (let i = 0; i < bands; i++) {
-      const c = BG_PAL[Math.floor(rnd2() * BG_PAL.length)];
-      const m = new T.Mesh(pillarGeo, stdMat(c));
+      const glow = tb.glowAt && tb.glowAt.indexOf(i) >= 0;
+      const c = tb.pal[Math.floor(rnd2() * tb.pal.length)];
+      const m = new T.Mesh(pillarGeo, glow ? glowMat(tb.glowColor, tb.glowColor, tb.glowInt) : stdMat(c));
       m.scale.set(rr, bandH, rr);
       m.position.y = -0.05 - bandH / 2 - i * bandH;
       grp.add(m);
       if (i === 0) {
-        const cap = new T.Mesh(pillarGeo, stdMat(0xe89a60));
+        const cap = new T.Mesh(pillarGeo, stdMat(tb.cap));
         cap.scale.set(rr * 1.02, 0.22, rr * 1.02); cap.position.y = -0.11; grp.add(cap);
-        const bev = new T.Mesh(pillarGeo, stdMat(0xf0a76c));
+        const bev = new T.Mesh(pillarGeo, tb.bevGlow ? glowMat(tb.bev, tb.bev, 0.9) : stdMat(tb.bev));
         bev.scale.set(rr * 0.93, 0.12, rr * 0.93); bev.position.y = 0.06; grp.add(bev);
+        // biome signature topper for the distant scenery
+        if (tb.feature === 'canopy') {
+          const nb = 2 + Math.floor(rnd2() * 2);
+          for (let k = 0; k < nb; k++) {
+            const a = rnd2() * TAU, d = k === 0 ? 0 : rr * (0.5 + rnd2() * 0.5);
+            const cs = rr * (k === 0 ? 1.5 : 0.95 + rnd2() * 0.35);
+            const b = new T.Mesh(bgBlobGeo, stdMat(BG_CANOPY_PAL[Math.floor(rnd2() * BG_CANOPY_PAL.length)]));
+            b.scale.set(cs, cs * 0.52, cs);
+            b.position.set(Math.cos(a) * d, 0.28 + rnd2() * 0.25, Math.sin(a) * d);
+            b.rotation.y = rnd2() * TAU;
+            grp.add(b);
+          }
+        } else if (tb.feature === 'snowcap') {
+          const b = new T.Mesh(bgBlobGeo, stdMat(0xf6fbff, 0.85));
+          b.scale.set(rr * 1.05, rr * 0.42, rr * 1.05);
+          b.position.y = 0.1; grp.add(b);
+        } else if (tb.feature === 'crystal') {
+          const nc = 2 + Math.floor(rnd2() * 2);
+          for (let k = 0; k < nc; k++) {
+            const a = rnd2() * TAU, d = k === 0 ? 0 : rr * (0.3 + rnd2() * 0.4);
+            const h = rr * (k === 0 ? 1.6 + rnd2() * 0.7 : 0.8 + rnd2() * 0.6);
+            const w = rr * 0.26 * (k === 0 ? 1 : 0.8);
+            const cr = new T.Mesh(bgConeGeo, glowMat(k % 2 ? 0xff8ad8 : 0x6ff2e2, k % 2 ? 0xff6ac8 : 0x4fe8d8, 0.7));
+            cr.scale.set(w, h, w);
+            cr.position.set(Math.cos(a) * d, h * 0.5 + 0.05, Math.sin(a) * d);
+            cr.rotation.z = (rnd2() - 0.5) * 0.25; cr.rotation.x = (rnd2() - 0.5) * 0.25;
+            grp.add(cr);
+          }
+        }
       }
       rr *= 1 - (i < 2 ? 0.015 : 0.045) * (0.4 + rnd2());
       if (i > 0 && rnd2() < 0.28) rr *= 0.9;
@@ -1132,6 +1828,94 @@ function buildBackground(seed, platforms) {
     placed++;
   }
   return g;
+}
+
+/* ---------------------------------------------------------------------
+   Biome weather — drifting snow / fireflies / embers / star motes
+   --------------------------------------------------------------------- */
+const AMB_CFG = {
+  snow:    { count: 150, color: 0xffffff, size: 0.17, opacity: 0.9, fall: -1.35, drift: 0.25, sway: 0.55, additive: false, yLo: -2.5, yHi: 10.5 },
+  firefly: { count: 70, color: 0xffe680, size: 0.2, opacity: 0.95, rise: 0.22, drift: 0.22, sway: 0.65, additive: true, yLo: -0.4, yHi: 4.6 },
+  ember:   { count: 110, color: 0xff9a4a, size: 0.15, opacity: 0.95, rise: 0.95, drift: 0.35, sway: 0.6, additive: true, yLo: -1.5, yHi: 9.5 },
+  star:    { count: 120, color: 0xd8f6ff, size: 0.16, opacity: 0.9, rise: 0.32, drift: 0.3, sway: 0.5, additive: true, yLo: 0.0, yHi: 11.0 },
+};
+const ambFx = { pts: null, mat: null, geo: null, type: null, data: [], cfg: null, tex: null };
+function makeMoteTexture() {
+  const cv = document.createElement('canvas'); cv.width = 32; cv.height = 32;
+  const g = cv.getContext('2d');
+  const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  gr.addColorStop(0, 'rgba(255,255,255,1)');
+  gr.addColorStop(0.4, 'rgba(255,255,255,0.85)');
+  gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
+  const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace;
+  return tex;
+}
+function setAmbient(type) {
+  if (ambFx.type === type) return;
+  ambFx.type = type;
+  const cfg = type ? AMB_CFG[type] : null;
+  ambFx.cfg = cfg || null;
+  if (!cfg) { if (ambFx.pts) ambFx.pts.visible = false; return; }
+  if (!ambFx.tex) ambFx.tex = makeMoteTexture();
+  if (!ambFx.pts) {
+    ambFx.geo = new T.BufferGeometry();
+    ambFx.mat = new T.PointsMaterial({ size: 0.16, map: ambFx.tex, transparent: true, depthWrite: false, sizeAttenuation: true });
+    ambFx.pts = new T.Points(ambFx.geo, ambFx.mat);
+    ambFx.pts.frustumCulled = false;
+    scene.add(ambFx.pts);
+  }
+  const n = cfg.count, arr = new Float32Array(n * 3);
+  ambFx.data = [];
+  const m = ambFx.mat;
+  m.color.setHex(cfg.color); m.size = cfg.size; m.opacity = cfg.opacity;
+  m.blending = cfg.additive ? T.AdditiveBlending : T.NormalBlending;
+  m.needsUpdate = true;
+  for (let i = 0; i < n; i++) {
+    arr[i * 3] = P.pos.x + rand(-14, 14);
+    arr[i * 3 + 1] = P.pos.y + rand(cfg.yLo, cfg.yHi);
+    arr[i * 3 + 2] = P.pos.z + rand(-14, 14);
+    ambFx.data.push({ ph: rand(0, TAU), sp: rand(0.6, 1.35), sw: rand(0.6, 1.4) });
+  }
+  ambFx.geo.setAttribute('position', new T.BufferAttribute(arr, 3));
+  ambFx.geo.setDrawRange(0, n);
+  ambFx.geo.attributes.position.needsUpdate = true;
+  ambFx.pts.visible = true;
+}
+function updateAmbient(dt) {
+  const fx = ambFx, cfg = fx.cfg;
+  if (!cfg || !fx.pts || !fx.pts.visible) return;
+  const pos = fx.geo.attributes.position, arr = pos.array, t = G.clock, d = fx.data;
+  const vy = (cfg.rise || 0) + (cfg.fall || 0);
+  for (let i = 0; i < d.length; i++) {
+    const q = d[i], k = i * 3;
+    arr[k] += (Math.sin(t * 0.6 + q.ph) * cfg.sway * q.sw + cfg.drift * q.sp) * dt;
+    arr[k + 1] += vy * q.sp * dt + Math.sin(t * 1.3 + q.ph * 1.7) * 0.12 * dt;
+    arr[k + 2] += Math.cos(t * 0.5 + q.ph * 1.3) * cfg.sway * q.sw * dt;
+    if (arr[k] - P.pos.x > 14) arr[k] -= 28; else if (arr[k] - P.pos.x < -14) arr[k] += 28;
+    if (arr[k + 2] - P.pos.z > 14) arr[k + 2] -= 28; else if (arr[k + 2] - P.pos.z < -14) arr[k + 2] += 28;
+    if (arr[k + 1] > P.pos.y + cfg.yHi + 1) arr[k + 1] = P.pos.y + cfg.yLo;
+    else if (arr[k + 1] < P.pos.y + cfg.yLo - 1) arr[k + 1] = P.pos.y + cfg.yHi;
+  }
+  pos.needsUpdate = true;
+}
+// re-skin sky, fog, lights, shelter fabric and weather for a biome
+function applyBiome(key) {
+  const th = BIOMES[key] || BIOMES.dunes;
+  curBiome = th;
+  skyMat.uniforms.cTop.value.setHex(th.sky.top);
+  skyMat.uniforms.cMid.value.setHex(th.sky.mid);
+  skyMat.uniforms.cHor.value.setHex(th.sky.hor);
+  skyMat.uniforms.cLow.value.setHex(th.sky.low);
+  scene.fog.color.setHex(th.fog); scene.fog.near = th.fogNear; scene.fog.far = th.fogFar;
+  hemi.color.setHex(th.hemi.sky); hemi.groundColor.setHex(th.hemi.ground); hemi.intensity = th.hemi.intensity;
+  amb.color.setHex(th.amb.color); amb.intensity = th.amb.intensity;
+  sun.color.setHex(th.sun.color); sun.intensity = th.sun.intensity;
+  stripeMat.map = stripeTexture(th);
+  document.documentElement.style.setProperty('--biome', th.accent);
+  document.documentElement.style.setProperty('--biome2', th.accent2);
+  setAmbient(th.amb3d);
+  return th;
 }
 
 /* ---------------------------------------------------------------------
@@ -2140,7 +2924,7 @@ function updateHud(force) {
 let bannerTimer = null, bannerOutTimer = null;
 function showBanner(i) {
   const def = LEVELS[i], b = $('banner');
-  $('banner-kicker').textContent = IS_BONUS(i) ? 'BONUS MODE' : ('LEVEL ' + (i + 1) + ' OF ' + CAMPAIGN);
+  $('banner-kicker').textContent = IS_BONUS(i) ? 'BONUS MODE' : ('LEVEL ' + (i + 1) + ' / ' + CAMPAIGN + ' · ' + biomeOf(def).name);
   $('banner-title').textContent = def.name;
   $('banner-tip').textContent = def.tip;
   $('banner-tip').classList.toggle('long', IS_BONUS(i));
@@ -2157,11 +2941,35 @@ function hideBanner() {
   clearTimeout(bannerTimer); clearTimeout(bannerOutTimer);
   $('banner').classList.add('hidden');
 }
+let pickerBiome = 'dunes';
+function levelsOfBiome(key) {
+  const out = [];
+  LEVELS.forEach((L, i) => { if (!IS_BONUS(i) && (L.biome || 'dunes') === key) out.push({ L, i }); });
+  return out;
+}
+function currentBiomeKey() {
+  const idx = clamp((G.best.unlocked || 1) - 1, 0, CAMPAIGN - 1);
+  return (LEVELS[idx] && LEVELS[idx].biome) || 'dunes';
+}
 function refreshPicker() {
+  // biome tabs: the 8 levels of one biome at a time
+  const bar = $('biome-bar');
+  bar.innerHTML = '';
+  BIOME_ORDER.forEach(key => {
+    const th = BIOMES[key], lv = levelsOfBiome(key);
+    const cleared = lv.filter(o => (G.best.stars[o.i] || 0) > 0).length;
+    const locked = !lv.some(o => o.i < G.best.unlocked);
+    const tab = document.createElement('button');
+    tab.className = 'biome-tab' + (key === pickerBiome ? ' on' : '') + (locked ? ' locked' : '');
+    tab.style.setProperty('--bc', th.accent);
+    tab.title = th.name + (locked ? ' — locked' : '');
+    tab.innerHTML = '<i class="bt-dot"></i><span class="bt-name">' + th.short + '</span><span class="bt-cnt">' + (locked ? '🔒' : cleared + '/' + lv.length) + '</span>';
+    tab.addEventListener('click', () => { Sound.init(); Sound.resume(); Sound.click(); pickerBiome = key; refreshPicker(); });
+    bar.appendChild(tab);
+  });
   const wrap = $('level-picker');
   wrap.innerHTML = '';
-  LEVELS.forEach((L, i) => {
-    if (IS_BONUS(i)) return; // bonus mode has its own card below the grid
+  levelsOfBiome(pickerBiome).forEach(({ L, i }) => {
     const unlocked = i < G.best.unlocked;
     const b = document.createElement('button');
     b.className = 'lvl-btn';
@@ -2191,12 +2999,13 @@ function loadLevel(index, mode) {
   G.def = def;
   if (levelGroup) scene.remove(levelGroup);
   if (bgGroup) scene.remove(bgGroup);
+  const th = applyBiome(def.biome);
   levelGroup = new T.Group();
   scene.add(levelGroup);
   G.platforms = def.mesas.map(m => ({ x: m.x, z: m.z, r: m.r, top: m.top }));
-  for (const m of def.mesas) levelGroup.add(makeMesa(m));
+  for (const m of def.mesas) levelGroup.add(makeMesa(m, th));
   G.shelters = def.shelters.map(s => {
-    levelGroup.add(makeShelter(s));
+    levelGroup.add(makeShelter(s, th));
     return { x: s.x, z: s.z, top: s.top, yaw: s.yaw || 0, w: s.w, d: s.d, halfW: s.w / 2 + 0.42, halfD: s.d / 2 + 0.42, roofY: s.top + SHELTER_H + 0.34, eaveY: s.top + SHELTER_H - 0.02, rise: 0.66 };
   });
   if (def.goal) {
@@ -2206,7 +3015,7 @@ function loadLevel(index, mode) {
   } else {
     G.goal = null;
   }
-  bgGroup = buildBackground(def.seed, G.platforms);
+  bgGroup = buildBackground(def.seed, G.platforms, th);
   scene.add(bgGroup);
 
   resetFxPools();
@@ -2258,6 +3067,7 @@ function showTitle() {
   loadLevel(0, 'title');
   showHud(false);
   for (const o of OVERLAYS) $(o).classList.toggle('hidden', o !== 'overlay-title');
+  pickerBiome = currentBiomeKey();
   refreshPicker();
   updateTouch();
   $('overlay-title').querySelector('.card').style.animation = 'none';
@@ -2386,6 +3196,7 @@ function step(dt) {
   updateCloud(sdt);
   updateDrops(sdt);
   updateFx(sdt);
+  updateAmbient(sdt);
   updateGoal(sdt);
   updateStormMarker(dt);
   updateCamera(dt);
@@ -2563,5 +3374,5 @@ function boot() {
 boot();
 
 // tiny debug handle (handy for tinkering in the console)
-window.__KID = { build: 'v16', G, P, cam, cloud, LEVELS, beginPlay, showTitle, winLevel, loseLevel, spawnRainDrop, cfg: { CAM_DIST, CAM_HEIGHT, LOOK_Y, SHELTER_H }, scene, camera, keys, touch, D, DIVE, IS_BONUS, BONUS_INDEX, CAMPAIGN, startDive, spawnStormDrop, resolveStormDrop, resetDiveState };
+window.__KID = { build: 'v17', G, P, cam, cloud, LEVELS, BIOMES, BIOME_ORDER, beginPlay, showTitle, winLevel, loseLevel, spawnRainDrop, step, applyBiome, refreshPicker, loadProgress, saveProgress, cfg: { CAM_DIST, CAM_HEIGHT, LOOK_Y, SHELTER_H }, scene, camera, keys, touch, D, DIVE, IS_BONUS, BONUS_INDEX, CAMPAIGN, startDive, spawnStormDrop, resolveStormDrop, resetDiveState };
 })();
